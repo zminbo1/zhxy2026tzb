@@ -1,0 +1,17 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view wx:if="{{unread}}" class="row between mt16">
+    <text class="muted">{{unread}} 条未读</text>
+    <button class="btn btn-ghost btn-sm" bindtap="readAll">全部标为已读</button>
+  </view>
+  <view wx:for="{{items}}" wx:key="id" class="card msg mt12 {{item.read ? '' : 'unread'}}" data-index="{{index}}" bindtap="open" role="button">
+    <view class="row between">
+      <text class="ttl">{{item.read ? '' : '● '}}{{item.title}}</text>
+    </view>
+    <view class="mt8">{{item.body}}</view>
+    <view class="muted small mt8">{{item.timeText}}{{item.read ? '' : ' · 未读'}}</view>
+  </view>
+  <net-error wx:if="{{netError}}" bindretry="loadMore"></net-error>
+  <view wx:elif="{{loading}}" class="loading-more">加载中…</view>
+  <view wx:elif="{{done && !items.length}}" class="loading-more">还没有消息</view>
+</view>

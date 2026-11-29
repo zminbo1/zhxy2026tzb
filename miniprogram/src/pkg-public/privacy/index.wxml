@@ -1,0 +1,12 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<net-error wx:if="{{netError}}" bindretry="load"></net-error>
+<view wx:else class="container {{zoom ? 'zoom' : ''}}">
+  <view class="row between mt16">
+    <text class="muted small">字太小？</text>
+    <button class="btn btn-ghost btn-sm" bindtap="toggleZoom">{{zoom ? '恢复字号' : '放大文字'}}</button>
+  </view>
+  <view class="card mt12">
+    <view class="big">{{title}}<text wx:if="{{version}}" class="muted small">（{{version}}）</text></view>
+    <view wx:for="{{paras}}" wx:key="index" class="para {{item.kind}}">{{item.kind === 'li' ? '· ' : ''}}{{item.text}}</view>
+  </view>
+</view>

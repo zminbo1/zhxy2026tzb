@@ -1,0 +1,38 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<privacy-popup></privacy-popup>
+<view class="container">
+  <view class="panel {{state}}">
+    <view class="status">{{state === 'recording' ? '● 正在录音' : state === 'paused' ? '‖ 已暂停' : '点下面的大按钮开始录音'}}</view>
+    <view class="time">{{elapsedText}}</view>
+    <view class="remain">还能录 {{remainText}}（一段最长 10 分钟）</view>
+  </view>
+
+  <view wx:if="{{notice}}" class="notice notice-info">{{notice}}</view>
+
+  <view class="ctrl">
+    <button wx:if="{{state === 'idle'}}" class="rec" bindtap="start" aria-label="开始录音">
+      <text class="rec-ic">🎙</text><text>{{segments.length && single ? '重新录' : segments.length ? '再录一段' : '开始录音'}}</text>
+    </button>
+    <block wx:else>
+      <view class="btn-row">
+        <button wx:if="{{state === 'recording'}}" class="btn btn-plain" bindtap="pause">暂停</button>
+        <button wx:else class="btn btn-plain" bindtap="resume">继续</button>
+        <button class="btn btn-danger" bindtap="stop">停止并保存</button>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{segments.length}}" class="section">
+    <view class="section-title">录好的（{{segments.length}} 段）</view>
+    <view wx:for="{{segments}}" wx:key="path" class="card row seg">
+      <view class="flex1">
+        <view>第 {{index + 1}} 段 · {{item.text}}</view>
+        <audio-item src="{{item.path}}" duration="{{item.durationSec}}"></audio-item>
+      </view>
+      <button class="del" data-index="{{index}}" bindtap="remove" aria-label="删除这段">删除</button>
+    </view>
+  </view>
+
+  <button class="btn btn-primary mt24" bindtap="done" disabled="{{!segments.length}}">用这些录音</button>
+  <view class="hint center">录完点“用这些录音”。每段都可以先试听，不满意就删掉重录。</view>
+</view>

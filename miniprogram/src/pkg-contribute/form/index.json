@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "交素材",
+  "usingComponents": {
+    "step-header": "/components/step-header/index",
+    "option-cards": "/components/option-cards/index",
+    "upload-grid": "/components/upload-grid/index"
+  }
+}

@@ -1,0 +1,5 @@
+.para { margin-top: 10px; line-height: 1.8; }
+.para.h { font-weight: 700; margin-top: 16px; }
+.para.li { padding-left: 0.5rem; }
+.zoom .para { font-size: 1.375rem; }
+.zoom .big { font-size: 1.625rem; }

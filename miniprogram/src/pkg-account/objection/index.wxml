@@ -1,0 +1,16 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<privacy-popup></privacy-popup>
+<view class="container">
+  <view class="muted mt16">对这笔分配有什么疑问，写下来或者直接录一段话。运营方核对后会回复你。</view>
+  <view class="card mt12">
+    <textarea class="textarea" placeholder="比如：这期的金额和我算的不一样" maxlength="500" value="{{content}}" bindinput="onInput" aria-label="异议内容"></textarea>
+    <view class="counter">{{content.length}}/500</view>
+    <view class="hint">不想打字可以直接录音</view>
+    <view wx:if="{{audio}}" class="row mt12">
+      <audio-item class="flex1" src="{{audio.localPath}}" duration="{{audio.durationSec || 0}}"></audio-item>
+      <button class="btn btn-plain btn-sm" bindtap="removeAudio">删掉重录</button>
+    </view>
+    <button wx:else class="btn btn-ghost mt12" bindtap="record">🎙 录一段音</button>
+  </view>
+  <button class="btn btn-primary" bindtap="submit" disabled="{{busy}}">提交</button>
+</view>

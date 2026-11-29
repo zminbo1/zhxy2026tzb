@@ -1,0 +1,18 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view wx:for="{{groups}}" wx:key="area" wx:for-item="g" class="section">
+    <view class="section-title">{{g.area}}</view>
+    <view wx:for="{{g.units}}" wx:key="slug" class="card unit" data-slug="{{item.slug}}" bindtap="open" role="button" aria-label="{{item.name}}">
+      <view class="cover" style="background: {{item.color}}"><text>{{item.name}}</text></view>
+      <view class="flex1 info">
+        <view class="name">{{item.name}}</view>
+        <view wx:if="{{item.tagText}}" class="muted small mt8">{{item.tagText}}</view>
+        <view class="small mt8">确权成果 {{item.bindingCount}} · 收录素材 {{item.materialCount}}<text wx:if="{{item.levelText}}" class="tag ml">{{item.levelText}}</text></view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+  <net-error wx:if="{{netError}}" bindretry="load"></net-error>
+  <view wx:elif="{{loading}}" class="loading-more">加载中…</view>
+  <view wx:elif="{{total}}" class="loading-more">{{shown < total ? '上拉看更多' : '共 ' + total + ' 个'}}</view>
+</view>

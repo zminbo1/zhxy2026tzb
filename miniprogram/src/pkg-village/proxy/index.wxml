@@ -1,0 +1,42 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{forbidden}}" class="container"><view class="notice notice-danger mt16">只有村级管理员可以代录入。</view></view>
+<view wx:else class="container">
+  <view class="card mt16 ps" bindtap="publicSymbol" role="button">
+    <view class="big">登记公共文化符号</view>
+    <view class="small">狮舞、山歌、祠堂等全村共有、没有个人作者的文化符号。收益归村集体。</view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">替谁录入？</view>
+    <input class="input" placeholder="搜姓名或手机号后四位" value="{{q}}" bindinput="onQ" aria-label="搜索贡献人" />
+    <button class="btn btn-ghost mt12" bindtap="openNew">＋ 新建贡献人（老人没有账号时）</button>
+  </view>
+
+  <view class="list-group section">
+    <view wx:for="{{list}}" wx:key="id" class="list-item">
+      <view class="flex1" data-index="{{index}}" bindtap="pick" role="button" aria-label="替 {{item.name}} 录入">
+        <view class="nm">{{item.name}}</view>
+        <view class="muted small">{{item.hasPhone ? item.phoneMasked : '没有手机号（不能自己登录）'}}</view>
+      </view>
+      <button wx:if="{{!item.hasPhone}}" class="btn btn-plain btn-sm" data-index="{{index}}" bindtap="addPhone">补手机号</button>
+      <button class="btn btn-primary btn-sm ml8" data-index="{{index}}" bindtap="pick">选他</button>
+    </view>
+  </view>
+  <view wx:if="{{!loading && !list.length}}" class="muted center mt16">没找到，可以新建一位贡献人</view>
+</view>
+
+<view wx:if="{{showNew}}" class="mask" bindtap="closeNew">
+  <view class="sheet" catchtap="noop">
+    <view class="big">新建贡献人</view>
+    <text class="label mt16">姓名（必填）</text>
+    <input class="input" maxlength="30" value="{{newName}}" bindinput="onNewName" placeholder="老人的姓名" />
+    <text class="label mt16">手机号（选填）</text>
+    <input class="input" type="number" maxlength="11" value="{{newPhone}}" bindinput="onNewPhone" placeholder="有手机号的话，本人以后可以登录看收益" />
+    <text class="label mt16">化名（选填）</text>
+    <input class="input" maxlength="30" value="{{newAlias}}" bindinput="onNewAlias" placeholder="不想署真名时用" />
+    <view class="btn-row mt16">
+      <button class="btn btn-plain" bindtap="closeNew">取消</button>
+      <button class="btn btn-primary" bindtap="createPerson" disabled="{{busy}}">新建并开始录入</button>
+    </view>
+  </view>
+</view>

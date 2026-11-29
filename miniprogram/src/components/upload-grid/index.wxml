@@ -1,0 +1,26 @@
+<view class="list">
+  <view wx:for="{{view}}" wx:key="localId" class="item">
+    <view class="media">
+      <image wx:if="{{item.kind === 'image'}}" class="pic" src="{{item.src}}" mode="aspectFill" lazy-load data-id="{{item.localId}}" bindtap="preview" aria-label="照片，点击放大"></image>
+      <view wx:elif="{{item.kind === 'video'}}" class="pic video" data-id="{{item.localId}}" bindtap="playVideo" aria-label="视频，点击播放">
+        <image wx:if="{{item.src}}" class="pic" src="{{item.src}}" mode="aspectFill"></image>
+        <view class="play">▶</view>
+      </view>
+      <view wx:else class="pic audio" aria-label="录音"><text class="audio-icon">🎙</text></view>
+    </view>
+    <view class="info">
+      <view class="name">{{item.kind === 'image' ? '照片' : item.kind === 'video' ? '视频' : item.kind === 'audio' ? '录音' : '文件'}} <text class="meta">{{item.meta}}</text></view>
+      <audio-item wx:if="{{item.kind === 'audio' && item.play}}" src="{{item.play}}" duration="{{item.durationSec || 0}}"></audio-item>
+      <view wx:if="{{item.status === 'uploading' || item.status === 'pending'}}" class="progress">
+        <view class="bar"><view class="fill" style="width: {{item.progress}}%"></view></view>
+        <text class="pct">{{item.status === 'pending' ? '等待上传' : '上传中 ' + item.progress + '%'}}</text>
+      </view>
+      <view wx:elif="{{item.status === 'done'}}" class="ok">✓ 已上传</view>
+      <view wx:elif="{{item.status === 'failed'}}" class="fail">
+        <text>✕ {{item.error || '上传失败'}}</text>
+        <button class="mini" data-id="{{item.localId}}" bindtap="retry" aria-label="重试上传">重试</button>
+      </view>
+    </view>
+    <button wx:if="{{editable}}" class="del" data-id="{{item.localId}}" bindtap="remove" aria-label="删除这个文件">删除</button>
+  </view>
+</view>

@@ -1,0 +1,45 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{state === 'loading'}}" class="loading-more">加载中…</view>
+<net-error wx:elif="{{state === 'error'}}" bindretry="load"></net-error>
+<view wx:elif="{{state === 'forbidden'}}" class="container"><view class="notice notice-danger mt16">没有找到这条素材，或你没有权限查看。</view></view>
+<view wx:else class="container">
+  <view wx:if="{{view.status === 'returned'}}" class="notice notice-danger mt16">
+    <view class="strong">被退回，请修改</view>
+    <view class="mt8">原因：{{m.material.lastReviewReason}}</view>
+    <button class="btn btn-danger mt12" bindtap="edit">修改后重新提交</button>
+  </view>
+  <view wx:elif="{{view.status === 'draft'}}" class="notice notice-warn mt16">
+    <view>这条素材还没提交。</view>
+    <button class="btn btn-primary mt12" bindtap="edit">继续填写</button>
+  </view>
+  <view wx:if="{{view.status === 'rejected'}}" class="notice notice-danger mt16">镇里没有通过：{{m.material.lastReviewReason}}</view>
+  <view class="card mt16">
+    <view class="row between"><text class="muted small">{{m.material.code || '提交后生成编号'}}</text><status-tag status="{{view.status}}" used="{{view.used}}"></status-tag></view>
+    <view class="big mt8">{{m.material.title || '（还没写标题）'}}</view>
+    <view class="muted small mt8">{{m.material.unit.name}} · {{view.typeText}} · {{view.timeText}}</view>
+    <view wx:if="{{m.material.isProxyEntry}}" class="tag mt8">村干部代录入</view>
+  </view>
+  <view wx:if="{{view.elements.length}}" class="card">
+    <view class="label">已被设计使用</view>
+    <view wx:for="{{view.elements}}" wx:key="code" class="row between el" data-code="{{item.code}}" bindtap="openElement" role="button"><text>{{item.code}} {{item.title}}</text><text class="arrow">›</text></view>
+  </view>
+  <view class="card">
+    <view class="label">描述</view>
+    <view class="pre">{{m.material.description || '（没有文字描述）'}}</view>
+    <view class="label mt12">来源说明</view>
+    <view>{{m.material.sourceNote || '—'}}</view>
+  </view>
+  <view wx:if="{{items.length}}" class="card">
+    <view class="label">照片、视频、录音</view>
+    <upload-grid items="{{items}}" editable="{{false}}"></upload-grid>
+  </view>
+  <view class="card">
+    <view class="row between"><text class="muted">授权级别</text><text>{{view.licenseText}}</text></view>
+    <view class="row between mt8"><text class="muted">署名方式</text><text>{{view.attrText}}</text></view>
+    <view wx:for="{{view.contributors}}" wx:key="*this" class="row between mt8"><text class="muted">贡献人</text><text>{{item}}</text></view>
+  </view>
+  <view wx:if="{{view.reviews.length}}" class="card">
+    <view class="label">审核进度</view>
+    <view wx:for="{{view.reviews}}" wx:key="*this" class="small mt8">{{item}}</view>
+  </view>
+</view>

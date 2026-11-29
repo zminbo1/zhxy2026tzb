@@ -1,0 +1,7 @@
+.filters { white-space: nowrap; background: #fff; border-bottom: 1px solid #DDE3DF; padding: 8px 12px; box-sizing: border-box; }
+.f { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; margin-right: 6px; border-radius: 22px; border: 1px solid #DDE3DF; font-size: 0.9375rem; }
+.f.on { background: #2F6F4F; color: #fff; border-color: #2F6F4F; }
+.item { display: flex; align-items: center; margin-top: 12px; }
+.ph { display: flex; align-items: center; justify-content: center; font-size: 0.8125rem; color: #4E5D64; text-align: center; }
+.ml { margin-left: 12px; }
+.ttl { font-weight: 600; }

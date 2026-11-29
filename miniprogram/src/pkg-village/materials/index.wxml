@@ -1,0 +1,18 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<scroll-view scroll-x class="filters" enhanced show-scrollbar="{{false}}">
+  <view wx:for="{{filters}}" wx:key="key" class="f {{status === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="setFilter" role="tab" aria-selected="{{status === item.key}}">{{item.label}}</view>
+</scroll-view>
+<view class="container">
+  <view wx:for="{{items}}" wx:key="id" class="card item" data-id="{{item.id}}" bindtap="open" role="button">
+    <view class="thumb ph">{{item.typeText}}</view>
+    <view class="flex1 ml">
+      <view class="ttl">{{item.title}}</view>
+      <view class="mt8"><status-tag status="{{item.status}}"></status-tag></view>
+      <view class="muted small mt8">{{item.who}}{{item.proxy ? ' · 代录入' : ''}} · {{item.dateText}}</view>
+    </view>
+    <text class="arrow">›</text>
+  </view>
+  <net-error wx:if="{{netError}}" bindretry="load"></net-error>
+  <view wx:elif="{{loading}}" class="loading-more">加载中…</view>
+  <view wx:elif="{{loaded && !items.length}}" class="loading-more">本村还没有这类素材</view>
+</view>

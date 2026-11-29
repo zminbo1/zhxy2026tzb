@@ -1,0 +1,2 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container page"><view class="mt16"></view><material-review wx:if="{{id}}" material-id="{{id}}" stage="town" bind:done="onDone"></material-review></view>

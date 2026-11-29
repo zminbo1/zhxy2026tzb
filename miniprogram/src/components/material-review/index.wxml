@@ -1,0 +1,75 @@
+<view wx:if="{{loading}}" class="loading-more">加载中…</view>
+<net-error wx:elif="{{netError}}" bindretry="load"></net-error>
+<view wx:elif="{{forbidden}}" class="notice notice-danger">{{forbidden}}</view>
+<view wx:elif="{{m}}">
+  <view class="card">
+    <view class="row between"><text class="muted small">{{m.material.code}}</text><status-tag status="{{view.status}}"></status-tag></view>
+    <view class="big mt8">{{m.material.title}}</view>
+    <view class="muted small mt8">{{m.material.unit.name}} · {{view.typeText}} · {{m.material.isProxyEntry ? '村干部代录入' : m.material.isPublicSymbol ? '公共文化符号' : '本人提交'}} · {{m.material.submitChannel === 'miniprogram' ? '小程序' : '网站'}} · {{view.submittedText}}</view>
+  </view>
+
+  <view wx:for="{{hints}}" wx:key="text" class="notice {{item.danger ? 'notice-danger' : 'notice-warn'}}">⚠ {{item.text}}</view>
+  <view wx:if="{{m.material.villageReviewSkipped}}" class="notice notice-warn">本村仅一名管理员，已跳过村级初审</view>
+
+  <view class="card">
+    <view class="label">描述</view>
+    <view class="pre">{{m.material.description || '（没有文字描述）'}}</view>
+    <view class="mt12"><text class="label">来源说明</text><view>{{m.material.sourceNote || '—'}}</view></view>
+  </view>
+
+  <view class="card">
+    <view class="label">照片、视频、录音（{{m.mpFiles.length}}）</view>
+    <view wx:for="{{m.mpFiles}}" wx:key="id" class="file">
+      <view wx:if="{{item.masked}}" class="masked">⚠ 风险文件，已打码
+        <button class="btn btn-danger btn-sm mt8" data-id="{{item.id}}" bindtap="removeRisky">删除这个文件</button>
+      </view>
+      <image wx:elif="{{item.kind === 'image'}}" class="img" src="{{item.thumbUrl || item.url}}" mode="aspectFill" lazy-load data-url="{{item.previewUrl || item.url}}" bindtap="previewImg" aria-label="照片，点击放大"></image>
+      <video wx:elif="{{item.kind === 'video'}}" class="video" src="{{item.url}}" controls show-fullscreen-btn></video>
+      <audio-item wx:elif="{{item.kind === 'audio'}}" src="{{item.url}}" duration="{{item.durationSec || 0}}"></audio-item>
+      <view wx:else class="small">{{item.name}}</view>
+      <view wx:if="{{item.secResult === 'review'}}" class="small warn">建议重点核对</view>
+    </view>
+    <view wx:if="{{!m.mpFiles.length}}" class="muted">没有附件</view>
+  </view>
+
+  <view class="card">
+    <view class="row between"><text class="muted">贡献人</text></view>
+    <view wx:for="{{view.contributors}}" wx:key="*this" class="mt8">{{item}}</view>
+    <view class="row between mt8"><text class="muted">授权级别</text><text>{{view.licenseText}}</text></view>
+    <view class="row between mt8"><text class="muted">署名方式</text><text>{{view.attributionText}}</text></view>
+    <view wx:if="{{m.material.isProxyEntry}}" class="mt12">
+      <view class="label">授权凭证</view>
+      <view wx:if="{{!m.mpEvidence}}" class="muted">（没有）</view>
+      <view wx:elif="{{m.mpEvidence.masked}}" class="masked">⚠ 风险文件，已打码</view>
+      <image wx:elif="{{m.mpEvidence.kind === 'image'}}" class="img" src="{{m.mpEvidence.thumbUrl || m.mpEvidence.url}}" mode="aspectFill" data-url="{{m.mpEvidence.previewUrl || m.mpEvidence.url}}" bindtap="previewEvidence"></image>
+      <audio-item wx:elif="{{m.mpEvidence.kind === 'audio'}}" src="{{m.mpEvidence.url}}" duration="{{m.mpEvidence.durationSec || 0}}"></audio-item>
+    </view>
+  </view>
+
+  <view wx:if="{{view.reviews.length}}" class="card">
+    <view class="label">审核记录</view>
+    <view wx:for="{{view.reviews}}" wx:key="text" class="small mt8">{{item.text}}</view>
+  </view>
+
+  <view wx:if="{{canReview}}" class="actions">
+    <view class="btn-row">
+      <button class="btn btn-ghost" bindtap="openReturn" disabled="{{submitting}}">{{stage === 'town' ? '驳回' : '退回修改'}}</button>
+      <button class="btn btn-primary" bindtap="approve" disabled="{{submitting}}">通过</button>
+    </view>
+  </view>
+
+  <view wx:if="{{showReturn}}" class="mask" catchtouchmove="noop">
+    <view class="sheet" catchtap="noop" catchtouchmove="noop">
+      <view class="big">{{stage === 'town' ? '驳回原因' : '退回原因'}}</view>
+      <view class="hint">{{stage === 'town' ? '驳回后这条素材不再收录' : '退回后贡献人可以修改再交'}}；可以点选常用原因，也可以自己写</view>
+      <view class="reasons">
+        <view wx:for="{{reasons}}" wx:key="*this" class="reason {{picked === item ? 'on' : ''}}" data-r="{{item}}" bindtap="pickReason">{{picked === item ? '✓ ' : ''}}{{item}}</view>
+      </view>
+      <textarea class="textarea" placeholder="写一下要怎么改（可不填）" maxlength="200" value="{{reason}}" bindinput="onReason"></textarea>
+      <view class="btn-row mt12">
+        <button class="btn btn-plain" bindtap="closeReturn">取消</button>
+        <button class="btn btn-danger" bindtap="confirmReturn" disabled="{{submitting}}">{{stage === 'town' ? '确认驳回' : '确认退回'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

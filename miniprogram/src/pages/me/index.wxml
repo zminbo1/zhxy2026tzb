@@ -1,0 +1,55 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view class="card profile mt16">
+    <block wx:if="{{me}}">
+      <view class="pname">{{me.realName || '还没填姓名'}}</view>
+      <view class="muted">{{me.unitName || '还没选村落'}} · {{phoneMasked}}</view>
+      <view class="muted small mt8">{{roleText}}</view>
+      <button wx:if="{{me.needsProfile}}" class="btn btn-primary mt12" data-url="/pkg-account/profile/index" bindtap="open">完善姓名和村落</button>
+      <button wx:else class="btn btn-plain btn-sm mt12" data-url="/pkg-account/profile/index" bindtap="open">修改资料</button>
+    </block>
+    <block wx:else>
+      <view class="pname">你还没登录</view>
+      <view class="muted">不登录也能扫码查归属、看村落和公示</view>
+      <button class="btn btn-primary mt12" bindtap="login">登录</button>
+    </block>
+  </view>
+
+  <view wx:if="{{isVillageAdmin}}" class="card workbench" data-url="/pkg-village/dashboard/index" bindtap="open" role="button">
+    <view class="big">村级工作台</view>
+    <view class="small">本村初审、代录入、本村素材与收益</view>
+  </view>
+  <view wx:if="{{isTown}}" class="card workbench town" data-url="/pkg-town/reviews/index" bindtap="open" role="button">
+    <view class="big">镇级终审</view>
+    <view class="small">在手机上终审素材（确认绑定等仍在电脑上做）</view>
+  </view>
+  <view wx:if="{{workbenchTip}}" class="notice notice-info row">
+    <text class="flex1">{{workbenchTip}}</text>
+    <button class="btn btn-ghost btn-sm" bindtap="copyWebsite">复制地址</button>
+  </view>
+
+  <view class="list-group section">
+    <view class="list-item" data-url="/pkg-account/materials/index" data-login="true" bindtap="open" role="button"><text class="flex1">我的素材</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-account/earnings/index" data-login="true" bindtap="open" role="button"><text class="flex1">我的收益</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-account/messages/index" data-login="true" bindtap="open" role="button">
+      <text class="flex1">消息</text>
+      <text wx:if="{{me && me.unread}}" class="badge">{{me.unread}}</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="list-group section">
+    <view class="list-item">
+      <view class="flex1"><view>大字模式</view><view class="muted small">打开后全部文字变大</view></view>
+      <switch checked="{{largeFontOn}}" bindchange="toggleFont" color="#2F6F4F" aria-label="大字模式"></switch>
+    </view>
+    <view class="list-item" data-url="/pkg-public/notices/index" bindtap="open" role="button"><text class="flex1">公示栏</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-public/about/index" bindtap="open" role="button"><text class="flex1">关于与声明</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-public/privacy/index" bindtap="open" role="button"><text class="flex1">隐私政策</text><text class="arrow">›</text></view>
+  </view>
+
+  <view wx:if="{{me}}" class="section">
+    <button class="btn btn-plain" bindtap="doLogout">退出登录</button>
+    <view class="center"><text class="link" bindtap="requestDeletion">注销账号</text></view>
+  </view>
+</view>

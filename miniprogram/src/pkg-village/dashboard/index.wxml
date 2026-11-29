@@ -1,0 +1,36 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{forbidden}}" class="container"><view class="notice notice-danger mt16">只有村级管理员可以使用村级工作台。</view></view>
+<net-error wx:elif="{{netError}}" bindretry="load"></net-error>
+<view wx:elif="{{s}}" class="container">
+  <view class="stats mt16">
+    <view class="stat main" data-url="/pkg-village/reviews/index" bindtap="open" role="button">
+      <view class="num">{{s.pendingReview}}</view><view>待初审</view>
+      <view wx:if="{{s.pendingReview > s.reviewableByMe}}" class="small">其中 {{s.pendingReview - s.reviewableByMe}} 条是你提交的，需其他管理员审</view>
+    </view>
+    <view class="stat" data-url="/pkg-village/materials/index?status=draft" bindtap="open" role="button"><view class="num">{{s.drafts}}</view><view>我的草稿</view></view>
+    <view class="stat" data-url="/pkg-village/materials/index?status=returned" bindtap="open" role="button"><view class="num">{{s.returned}}</view><view>被退回待改</view></view>
+    <view class="stat" data-url="/pkg-village/materials/index?status=in_library" bindtap="open" role="button"><view class="num">{{s.inLibrary}}</view><view>已收录</view></view>
+  </view>
+
+  <view class="list-group section">
+    <view class="list-item" data-url="/pkg-village/reviews/index" bindtap="open" role="button"><text class="flex1">初审本村素材</text><text wx:if="{{s.reviewableByMe}}" class="badge">{{s.reviewableByMe}}</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-village/proxy/index" bindtap="open" role="button"><text class="flex1">代老人录入 / 公共文化符号登记</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-village/materials/index" bindtap="open" role="button"><text class="flex1">本村素材</text><text class="arrow">›</text></view>
+    <view class="list-item" data-url="/pkg-village/earnings/index" bindtap="open" role="button"><text class="flex1">本村收益</text><text class="arrow">›</text></view>
+  </view>
+
+  <view wx:if="{{s.latestSettlement}}" class="card section" data-url="/pkg-village/earnings/index" bindtap="open" role="button">
+    <view class="row between"><text class="label">{{s.latestSettlement.period}} 本村集体分配</text><text class="tag">{{money.inPublicity ? '公示中' : '已公示'}}</text></view>
+    <view class="row between"><text class="muted">集体分配</text><text>{{money.collective}} 元</text></view>
+    <view class="row between"><text class="muted">其中基金</text><text>{{money.fund}} 元</text></view>
+    <view class="row between"><text class="muted">实得</text><text class="strong">{{money.net}} 元</text></view>
+  </view>
+
+  <view wx:if="{{s.latestNotice}}" class="card" data-url="/pkg-public/notice/index?id={{s.latestNotice.id}}" bindtap="open" role="button">
+    <view class="muted small">最近公示</view>
+    <view class="mt8">{{s.latestNotice.period}} 收益结算公示</view>
+  </view>
+
+  <button class="btn btn-ghost mt12" bindtap="subscribe">接收待审提醒</button>
+</view>
+<view wx:else class="loading-more">加载中…</view>

@@ -1,0 +1,1 @@
+<text class="tag tag-{{cls}}">{{icon}} {{text}}</text>

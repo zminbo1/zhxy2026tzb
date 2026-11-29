@@ -1,0 +1,4 @@
+.audio { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 22px; background: #E6F0EA; color: #1F5A3D; font-size: 0.9375rem; margin-top: 4px; }
+.audio::after { border: none; }
+.ic { margin-right: 6px; }
+.dur { margin-left: 8px; color: #4E5D64; }

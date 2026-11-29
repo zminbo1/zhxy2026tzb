@@ -1,0 +1,18 @@
+{
+  "name": "liancun-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "联村品牌设计确权平台 · 微信小程序开发工具（类型检查、静态检查、测试）",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "node scripts/check.mjs",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run check && npm run test"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^5.3.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

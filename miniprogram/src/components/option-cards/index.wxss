@@ -1,0 +1,10 @@
+.grid { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+.opt { box-sizing: border-box; margin: 5px; padding: 14px; border-radius: 12px; border: 2px solid #DDE3DF; background: #fff; min-height: 64px; }
+.cols1 .opt { width: calc(100% - 10px); }
+.cols2 .opt { width: calc(50% - 10px); }
+.opt.on { border-color: #2F6F4F; background: #E6F0EA; }
+.head { display: flex; align-items: center; }
+.radio { width: 24px; height: 24px; border-radius: 12px; border: 2px solid #8A9A92; margin-right: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; color: #fff; flex-shrink: 0; box-sizing: border-box; }
+.on .radio { background: #2F6F4F; border-color: #2F6F4F; }
+.label { font-size: 1.125rem; font-weight: 700; color: #1F2A30; }
+.hint { font-size: 0.9375rem; color: #4E5D64; margin-top: 4px; line-height: 1.5; }

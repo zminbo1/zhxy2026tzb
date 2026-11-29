@@ -1,0 +1,5 @@
+<button class="audio" bindtap="toggle" aria-label="{{isPlaying ? '停止播放' : '播放录音'}}">
+  <text class="ic">{{isPlaying ? '■' : '▶'}}</text>
+  <text>{{isPlaying ? '停止' : '试听'}}</text>
+  <text wx:if="{{text}}" class="dur">{{text}}</text>
+</button>

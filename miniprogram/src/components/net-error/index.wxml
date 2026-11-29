@@ -1,0 +1,4 @@
+<view class="box" bindtap="retry" role="button" aria-label="{{message}}">
+  <view class="icon">⟳</view>
+  <view class="msg">{{message}}</view>
+</view>
