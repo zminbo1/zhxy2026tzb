@@ -1,0 +1,53 @@
+# 一键部署：docker compose up -d   （首次会自动迁移数据库并导入种子数据）
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lianc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env 中设置 POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-lianc}
+      TZ: Asia/Shanghai
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lianc} -d ${POSTGRES_DB:-lianc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # 一次性任务：数据库迁移 + 种子数据（可重复执行）
+  migrate:
+    build: { context: ., target: tools, args: { NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmjs.org}" } }
+    image: lianc-tools:latest
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lianc}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-lianc}?schema=public
+      STORAGE_LOCAL_DIR: /app/data/storage
+      UPLOAD_TMP_DIR: /app/data/uploads
+    volumes:
+      - appdata:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: runner, args: { NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmjs.org}" } }
+    image: lianc-app:latest
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-lianc}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-lianc}?schema=public
+      STORAGE_LOCAL_DIR: /app/data/storage
+      UPLOAD_TMP_DIR: /app/data/uploads
+    volumes:
+      - appdata:/app/data
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  appdata:

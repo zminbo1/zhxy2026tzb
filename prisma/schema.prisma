@@ -1,0 +1,686 @@
+// 联村品牌设计确权平台 · 数据模型（对应 SRS 第 3 节）
+// 约定：金额一律为整数“分”（*Cents）；占比 / 份额一律为“万分比”整数（10000 = 100%）；时间以 UTC 存储。
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────── 3.1 组织与账号 ─────────────
+
+enum UnitType {
+  village
+  community
+  point
+}
+
+enum Role {
+  contributor
+  village_admin
+  designer
+  town_reviewer
+  operator
+  admin
+}
+
+enum UserStatus {
+  active // 已登录过的正常账号
+  profile // 代录入 / 历史台账创建的贡献人档案（尚未登录）
+  disabled
+}
+
+model Cluster {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  motherBrandName String
+  intro           String   @default("")
+  logoFileId      String?
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  units       Unit[]
+  roles       RoleAssignment[]
+  revenues    Revenue[]
+  costs       Cost[]
+  params      DistributionParams[]
+  settlements Settlement[]
+}
+
+model Unit {
+  id           String   @id @default(cuid())
+  clusterId    String
+  type         UnitType @default(village)
+  name         String
+  slug         String   @unique
+  intro        String   @default("")
+  coverFileId  String?
+  themeColor   String?
+  /// priority 先开发 / key 重点培育 / general 一般培育 / later 待开发 / unrated 待评定
+  devLevel     String   @default("unrated")
+  functionTags String[] @default([])
+  lat          Float?
+  lng          Float?
+  sortOrder    Int      @default(0)
+  enabled      Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  cluster       Cluster              @relation(fields: [clusterId], references: [id])
+  users         User[]
+  roles         RoleAssignment[]
+  materials     Material[]
+  bindingShares BindingUnitShare[]
+  communityOf   MaterialContributor[] @relation("CommunityUnit")
+  lines         SettlementLine[]
+  fundLedger    FundLedger[]
+  contentItems  ContentItem[]
+
+  @@index([clusterId])
+}
+
+model User {
+  id          String     @id @default(cuid())
+  phone       String?    @unique
+  realName    String     @default("")
+  alias       String?
+  unitId      String?
+  status      UserStatus @default(active)
+  largeFont   Boolean    @default(false)
+  createdById String?
+  lastLoginAt DateTime?
+  anonymizedAt DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  unit          Unit?                 @relation(fields: [unitId], references: [id])
+  roles         RoleAssignment[]
+  sessions      Session[]
+  contributions MaterialContributor[]
+  notifications Notification[]
+  lines         SettlementLine[]
+}
+
+model RoleAssignment {
+  id        String   @id @default(cuid())
+  userId    String
+  role      Role
+  unitId    String?
+  clusterId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit    Unit?    @relation(fields: [unitId], references: [id])
+  cluster Cluster? @relation(fields: [clusterId], references: [id])
+
+  @@index([userId])
+}
+
+model Session {
+  id        String   @id // sha256(token)
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SmsCode {
+  id        String    @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  attempts  Int       @default(0)
+  ip        String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([phone, createdAt])
+}
+
+// ───────────── 3.2 素材与授权 ─────────────
+
+enum MaterialStatus {
+  draft
+  submitted
+  village_approved
+  in_library
+  rejected
+  withdrawn
+}
+
+enum LicenseLevel {
+  L1
+  L2
+  L3
+}
+
+enum LicenseType {
+  authorized
+  CC_BY_SA
+}
+
+enum Attribution {
+  real
+  alias
+  village
+}
+
+model AgreementVersion {
+  id              String   @id @default(cuid())
+  title           String
+  version         String   @unique
+  contentMarkdown String
+  effectiveAt     DateTime
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  materials Material[]
+}
+
+model Material {
+  id                  String         @id @default(cuid())
+  code                String?        @unique
+  unitId              String
+  type                String
+  title               String
+  description         String         @default("")
+  sourceNote          String         @default("")
+  isPublicSymbol      Boolean        @default(false)
+  license             LicenseType    @default(authorized)
+  licenseLevel        LicenseLevel   @default(L2)
+  attribution         Attribution    @default(real)
+  status              MaterialStatus @default(draft)
+  submittedById       String
+  submittedAt         DateTime?
+  isProxyEntry        Boolean        @default(false)
+  proxyEvidenceFileId String?
+  agreementVersionId  String?
+  agreedAt            DateTime?
+  lockedAt            DateTime?
+  prerequisiteNote    String?
+  lastReviewReason    String?
+  isLegacy            Boolean        @default(false)
+  legacyKey           String?        @unique
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  unit         Unit                  @relation(fields: [unitId], references: [id])
+  agreement    AgreementVersion?     @relation(fields: [agreementVersionId], references: [id])
+  contributors MaterialContributor[]
+  sources      ElementSource[]
+
+  @@index([unitId, status])
+  @@index([status])
+}
+
+model MaterialContributor {
+  id              String   @id @default(cuid())
+  materialId      String
+  userId          String?
+  communityUnitId String?
+  /// 万分比，同一素材合计 10000
+  sharePercent    Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  material      Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  user          User?    @relation(fields: [userId], references: [id])
+  communityUnit Unit?    @relation("CommunityUnit", fields: [communityUnitId], references: [id])
+
+  @@index([materialId])
+  @@index([userId])
+}
+
+model ReviewRecord {
+  id         String   @id @default(cuid())
+  targetType String // material / binding
+  targetId   String
+  stage      String // village / town / binding
+  decision   String // approve / return / reject / disable
+  reason     String?
+  reviewerId String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([targetType, targetId])
+}
+
+model File {
+  id              String   @id @default(cuid())
+  storageKey      String
+  originalName    String
+  mime            String
+  size            Int
+  sha256          String
+  thumbKey        String?
+  previewKey      String?
+  ownerType       String?
+  ownerId         String?
+  /// preview / source / evidence / attachment ...
+  purpose         String?
+  sortOrder       Int      @default(0)
+  isPublicPreview Boolean  @default(false)
+  uploadedById    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([ownerType, ownerId])
+  @@index([sha256])
+}
+
+/// 分片上传会话（断点续传）
+model Upload {
+  id            String   @id @default(cuid())
+  userId        String
+  filename      String
+  mime          String
+  size          Int
+  partSize      Int
+  totalParts    Int
+  receivedParts Int[]    @default([])
+  status        String   @default("uploading") // uploading / completed / aborted
+  fileId        String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ───────────── 3.3 设计与确权 ─────────────
+
+enum BindingStatus {
+  pending
+  active
+  rejected
+  disabled
+}
+
+model Element {
+  id            String       @id @default(cuid())
+  title         String
+  kind          String
+  description   String       @default("")
+  designerId    String
+  intendedLevel LicenseLevel @default(L1)
+  externalUrl   String?
+  /// draft 可编辑 / pending 绑定审核中 / bound 已确权 / disabled 已停用
+  status        String       @default("draft")
+  isLegacy      Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  sources  ElementSource[]
+  bindings Binding[]
+}
+
+model ElementSource {
+  elementId  String
+  materialId String
+  createdAt  DateTime @default(now())
+
+  element  Element  @relation(fields: [elementId], references: [id], onDelete: Cascade)
+  material Material @relation(fields: [materialId], references: [id])
+
+  @@id([elementId, materialId])
+}
+
+model Binding {
+  id                 String        @id @default(cuid())
+  code               String?       @unique
+  elementId          String
+  isCrossUnit        Boolean       @default(false)
+  authMethod         String?
+  evidenceNote       String?
+  evidenceFileIds    String[]      @default([])
+  contentHash        String?
+  status             BindingStatus @default(pending)
+  requestedById      String
+  requestedAt        DateTime      @default(now())
+  confirmedById      String?
+  confirmedAt        DateTime?
+  rejectReason       String?
+  shareAdjustReason  String?
+  duplicateWarning   Boolean       @default(false)
+  duplicateInfoJson  Json?
+  disabledReason     String?
+  disabledAt         DateTime?
+  disabledById       String?
+  isLegacy           Boolean       @default(false)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  element  Element            @relation(fields: [elementId], references: [id])
+  shares   BindingUnitShare[]
+  usages   UsageRecord[]
+  revenues RevenueBinding[]
+  lines    SettlementLine[]
+
+  @@index([status])
+  @@index([elementId])
+}
+
+model BindingUnitShare {
+  bindingId    String
+  unitId       String
+  /// 万分比
+  sharePercent Int
+
+  binding Binding @relation(fields: [bindingId], references: [id], onDelete: Cascade)
+  unit    Unit    @relation(fields: [unitId], references: [id])
+
+  @@id([bindingId, unitId])
+}
+
+// ───────────── 3.4 使用、收益与结算 ─────────────
+
+model UsageRecord {
+  id           String   @id @default(cuid())
+  bindingId    String
+  purpose      String
+  description  String   @default("")
+  quantity     Int      @default(1)
+  occurredAt   DateTime
+  revenueId    String?
+  recordedById String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  binding Binding  @relation(fields: [bindingId], references: [id])
+  revenue Revenue? @relation(fields: [revenueId], references: [id])
+
+  @@index([bindingId])
+  @@index([revenueId])
+}
+
+/// P1：跨村复用 / 对外许可申请（V1.0 仅建表）
+model LicenseRequest {
+  id              String       @id @default(cuid())
+  bindingId       String
+  applicantType   String // unit / external
+  applicantUnitId String?
+  applicantOrg    String?
+  level           LicenseLevel
+  purpose         String
+  startAt         DateTime?
+  endAt           DateTime?
+  feeCents        Int?
+  status          String       @default("pending")
+  createdById     String
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model Revenue {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  clusterId       String
+  period          String
+  /// route 文旅线路销售 / license 文化品牌与形象授权 / commission 农产品销售佣金 / course 研学课程
+  category        String
+  amountCents     Int
+  occurredAt      DateTime
+  description     String    @default("")
+  evidenceFileIds String[]  @default([])
+  recordedById    String
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  cluster  Cluster          @relation(fields: [clusterId], references: [id])
+  bindings RevenueBinding[]
+  costs    Cost[]
+  usages   UsageRecord[]
+
+  @@index([clusterId, period])
+}
+
+model RevenueBinding {
+  revenueId    String
+  bindingId    String
+  /// 手填权重（正整数，归一化），为空时按调用量 / 均分
+  weight       Int?
+  weightReason String?
+
+  revenue Revenue @relation(fields: [revenueId], references: [id], onDelete: Cascade)
+  binding Binding @relation(fields: [bindingId], references: [id])
+
+  @@id([revenueId, bindingId])
+}
+
+model Cost {
+  id              String    @id @default(cuid())
+  clusterId       String
+  period          String
+  /// content 内容制作 / channel 渠道 / logistics 物流 / tax 税费 / other 其他
+  category        String
+  amountCents     Int
+  occurredAt      DateTime
+  description     String    @default("")
+  revenueId       String?
+  evidenceFileIds String[]  @default([])
+  recordedById    String
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  cluster Cluster  @relation(fields: [clusterId], references: [id])
+  revenue Revenue? @relation(fields: [revenueId], references: [id])
+
+  @@index([clusterId, period])
+}
+
+model DistributionParams {
+  id             String   @id @default(cuid())
+  clusterId      String
+  /// 万分比
+  collectivePct  Int
+  contributorPct Int
+  operatorPct    Int
+  fundPct        Int
+  publicityDays  Int
+  effectiveFrom  DateTime
+  createdById    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  cluster     Cluster      @relation(fields: [clusterId], references: [id])
+  settlements Settlement[]
+
+  @@index([clusterId, effectiveFrom])
+}
+
+enum SettlementStatus {
+  draft
+  issued
+  confirmed
+  paid
+  void
+}
+
+model Settlement {
+  id              String           @id @default(cuid())
+  clusterId       String
+  period          String
+  version         Int
+  paramsId        String
+  status          SettlementStatus @default(draft)
+  generatedById   String
+  generatedAt     DateTime         @default(now())
+  issuedAt        DateTime?
+  publicityEndsAt DateTime?
+  confirmedAt     DateTime?
+  confirmedById   String?
+  voidReason      String?
+  voidedAt        DateTime?
+  paidAt          DateTime?
+  totalsJson      Json
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  cluster    Cluster            @relation(fields: [clusterId], references: [id])
+  params     DistributionParams @relation(fields: [paramsId], references: [id])
+  lines      SettlementLine[]
+  objections Objection[]
+
+  @@unique([clusterId, period, version])
+}
+
+enum PayeeType {
+  collective
+  contributor
+  operator
+  fund
+}
+
+model SettlementLine {
+  id                String    @id @default(cuid())
+  settlementId      String
+  revenueId         String?
+  bindingId         String?
+  payeeType         PayeeType
+  unitId            String?
+  userId            String?
+  /// 对应的村集体行（fund 行使用）
+  parentLineId      String?
+  amountCents       Int
+  calcDetailJson    Json
+  sortOrder         Int       @default(0)
+  paidAt            DateTime?
+  payMethod         String?
+  payEvidenceFileId String?
+  paidRecordedById  String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  settlement Settlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  binding    Binding?   @relation(fields: [bindingId], references: [id])
+  unit       Unit?      @relation(fields: [unitId], references: [id])
+  user       User?      @relation(fields: [userId], references: [id])
+
+  @@index([settlementId])
+  @@index([userId])
+  @@index([unitId])
+}
+
+model Objection {
+  id           String    @id @default(cuid())
+  settlementId String
+  lineId       String?
+  raisedById   String
+  content      String
+  status       String    @default("open") // open / resolved
+  response     String?
+  resolvedById String?
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  settlement Settlement @relation(fields: [settlementId], references: [id])
+
+  @@index([settlementId, status])
+}
+
+model FundLedger {
+  id              String   @id @default(cuid())
+  unitId          String
+  settlementId    String?
+  direction       String // in / out
+  amountCents     Int
+  note            String   @default("")
+  evidenceFileIds String[] @default([])
+  recordedById    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  unit Unit @relation(fields: [unitId], references: [id])
+
+  @@index([unitId])
+}
+
+/// P1：产品、线路、研学课程（叙事隔离 BR-801 的载体；V1.0 仅建表）
+model ContentItem {
+  id          String   @id @default(cuid())
+  unitId      String
+  kind        String // product / route / course
+  title       String
+  description String   @default("")
+  materialIds String[] @default([])
+  bindingIds  String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  unit Unit @relation(fields: [unitId], references: [id])
+}
+
+// ───────────── 3.5 系统 ─────────────
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  body      String    @default("")
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+/// 只允许插入（数据库触发器禁止 UPDATE / DELETE）
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  beforeJson Json?
+  afterJson  Json?
+  ip         String?
+  at         DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([at])
+  @@index([actorId])
+}
+
+model Dictionary {
+  id        String   @id @default(cuid())
+  group     String
+  code      String
+  label     String
+  sortOrder Int      @default(0)
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([group, code])
+}
+
+/// 编号计数器（行锁保证并发安全）：material:2026、binding、revenue
+model CodeCounter {
+  key   String @id
+  value Int
+}
+
+/// 站点内容（关于与声明、隐私政策等 Markdown）
+model SiteContent {
+  key             String   @id
+  title           String
+  contentMarkdown String
+  updatedById     String?
+  updatedAt       DateTime @updatedAt
+}
