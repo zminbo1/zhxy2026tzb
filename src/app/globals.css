@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/* 中性配色（PRD 6：正式主色、标志与 IP 形象待团队提供） */
+@theme {
+  --color-brand-50: #eef5f2;
+  --color-brand-100: #d6e8e0;
+  --color-brand-500: #3b7a64;
+  --color-brand-600: #2f6553;
+  --color-brand-700: #244f41;
+  --color-brand-900: #14302a;
+  --color-ink: #1f2328;
+  --color-muted: #5b6470;
+  --color-line: #dfe3e8;
+  --color-paper: #f7f8f6;
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+}
+
+@layer base {
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* 大字模式（FR-907 / NFR-06）：正文 ≥ 18px */
+html[data-large="1"] {
+  font-size: 18px;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #2f6553;
+  outline-offset: 2px;
+}
+
+}
+
+/* 大字模式下小号文字同步放大（不放在 layer 中，才能覆盖工具类） */
+html[data-large="1"] .text-xs {
+  font-size: 0.875rem;
+}
+html[data-large="1"] .text-sm {
+  font-size: 1rem;
+}
+
+/* Markdown 内容 */
+.prose-zh h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 1.5rem 0 0.75rem;
+}
+.prose-zh h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.5rem;
+}
+.prose-zh p {
+  margin: 0.6rem 0;
+}
+.prose-zh ul,
+.prose-zh ol {
+  margin: 0.6rem 0;
+  padding-left: 1.4rem;
+}
+.prose-zh ul {
+  list-style: disc;
+}
+.prose-zh ol {
+  list-style: decimal;
+}
+.prose-zh li {
+  margin: 0.25rem 0;
+}
+.prose-zh blockquote {
+  border-left: 4px solid var(--color-line);
+  padding: 0.25rem 0.9rem;
+  color: var(--color-muted);
+  margin: 0.8rem 0;
+  background: #fff;
+}
+.prose-zh strong {
+  font-weight: 700;
+}
+.prose-zh a {
+  color: var(--color-brand-600);
+  text-decoration: underline;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
