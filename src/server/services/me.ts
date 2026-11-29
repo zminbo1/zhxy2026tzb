@@ -3,6 +3,7 @@ import { prisma } from "../db";
 import { badRequest, notFound } from "../errors";
 import { requireActor, type Actor } from "../auth/actor";
 import { audit } from "../audit";
+import { assertTextOk } from "../miniprogram/content-check";
 
 export async function getMe(a: Actor | null) {
   if (!a) return null;
@@ -11,6 +12,8 @@ export async function getMe(a: Actor | null) {
   const unread = await prisma.notification.count({ where: { userId: a.id, readAt: null } });
   return {
     id: u.id,
+    /** 本人可见完整手机号（小程序 SRS 6.3） */
+    phone: u.phone,
     realName: u.realName,
     alias: u.alias,
     unitId: u.unitId,
@@ -33,6 +36,9 @@ export async function patchMe(a: Actor | null, input: z.input<typeof mePatchSche
   const actor = requireActor(a);
   const d = mePatchSchema.parse(input);
   const u = await prisma.user.findUniqueOrThrow({ where: { id: actor.id } });
+  // FR-MP-901：姓名和化名修改时做文字检测
+  const changed = [d.realName && d.realName !== u.realName ? d.realName : "", d.alias && d.alias !== u.alias ? d.alias : ""].filter(Boolean).join("\n");
+  if (changed) await assertTextOk({ userId: actor.id, text: changed, targetType: "user", targetId: actor.id });
   if (d.unitId !== undefined && d.unitId !== u.unitId) {
     // 首次选择所属单元后，再修改须联系管理员（避免借改村提交他村素材）
     if (u.unitId) throw badRequest("UNIT_LOCKED", "所属村落已设置，如需修改请联系管理员");

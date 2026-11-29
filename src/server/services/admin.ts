@@ -1,4 +1,5 @@
 import type { Prisma, Role } from "@prisma/client";
+import { revokeAllTokens } from "../miniprogram/auth";
 import { z } from "zod";
 import { prisma, tx } from "../db";
 import { badRequest, conflict, notFound } from "../errors";
@@ -110,6 +111,8 @@ export async function grantRole(a: Actor | null, input: z.input<typeof roleSchem
   const exists = await prisma.roleAssignment.findFirst({ where: { userId: d.userId, role: d.role as Role, unitId: d.unitId ?? null, clusterId } });
   if (exists) return exists;
   const r = await prisma.roleAssignment.create({ data: { userId: d.userId, role: d.role as Role, unitId: d.unitId ?? null, clusterId } });
+  // 角色变更：吊销该账号的小程序令牌，下次请求重新登录以获取新角色（小程序 SRS 3.3）
+  await revokeAllTokens(d.userId);
   await audit(prisma, { actorId: actor.id, action: "role.grant", entityType: "User", entityId: d.userId, after: r, ip: actor.ip });
   return r;
 }
@@ -120,6 +123,7 @@ export async function revokeRole(a: Actor | null, roleId: string) {
   if (!r) throw notFound();
   if (r.userId === actor.id && r.role === "admin") throw badRequest("SELF_ADMIN", "不能取消自己的管理员角色");
   await prisma.roleAssignment.delete({ where: { id: roleId } });
+  await revokeAllTokens(r.userId);
   await audit(prisma, { actorId: actor.id, action: "role.revoke", entityType: "User", entityId: r.userId, before: r, ip: actor.ip });
 }
 
@@ -130,7 +134,10 @@ export async function setUserStatus(a: Actor | null, userId: string, disabled: b
   if (!u) throw notFound();
   const status = disabled ? "disabled" : u.lastLoginAt ? "active" : u.phone ? "active" : "profile";
   await prisma.user.update({ where: { id: userId }, data: { status } });
-  if (disabled) await prisma.session.deleteMany({ where: { userId } });
+  if (disabled) {
+    await prisma.session.deleteMany({ where: { userId } });
+    await revokeAllTokens(userId);
+  }
   await audit(prisma, { actorId: actor.id, action: disabled ? "user.disable" : "user.enable", entityType: "User", entityId: userId, before: { status: u.status }, after: { status }, ip: actor.ip });
 }
 
@@ -153,6 +160,10 @@ export async function anonymizeUser(a: Actor | null, userId: string) {
       data: { phone: null, realName: "已注销用户", alias: null, status: "disabled", anonymizedAt: new Date() },
     });
     await t.session.deleteMany({ where: { userId } });
+    // 注销时同时解除微信绑定、吊销小程序令牌（小程序 SRS 3.2）
+    await t.wechatIdentity.deleteMany({ where: { userId } });
+    await t.refreshToken.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: new Date() } });
+    await t.user.update({ where: { id: userId }, data: { tokenVersion: { increment: 1 } } });
     await audit(t, { actorId: actor.id, action: "user.anonymize", entityType: "User", entityId: userId, ip: actor.ip });
   });
 }

@@ -110,42 +110,70 @@ export async function completeUpload(a: Actor | null, id: string) {
   const st = await stat(merged);
   if (st.size !== up.size) throw conflict("UPLOAD_SIZE_MISMATCH", "合并后文件大小不一致");
   const sha256 = hash.digest("hex");
-  const t = fileTypeOf(up.filename)!;
-  const datePrefix = new Date().toISOString().slice(0, 7);
-  const storageKey = `files/${datePrefix}/${up.id}.${t.ext}`;
-  const storage = getStorage();
-  await storage.putFile(storageKey, merged, up.mime);
+  const file = await storeLocalFile(actor, merged, { filename: up.filename, mime: up.mime, size: up.size, sha256, keyId: up.id });
+  await prisma.upload.update({ where: { id: up.id }, data: { status: "completed", fileId: file.id } });
+  await rm(dir, { recursive: true, force: true });
+  return file;
+}
 
+/** 把本地临时文件写入对象存储并登记 File（分片合并、单次上传共用）；图片生成缩略图与低清预览 */
+async function storeLocalFile(actor: Actor, localPath: string, p: { filename: string; mime: string; size: number; sha256: string; keyId: string; durationSec?: number | null }) {
+  const t = fileTypeOf(p.filename)!;
+  const datePrefix = new Date().toISOString().slice(0, 7);
+  const storageKey = `files/${datePrefix}/${p.keyId}.${t.ext}`;
+  const storage = getStorage();
+  await storage.putFile(storageKey, localPath, p.mime);
   let thumbKey: string | null = null;
   let previewKey: string | null = null;
   if (t.kind === "image") {
     try {
       const sharp = (await import("sharp")).default;
-      const thumb = await sharp(merged).rotate().resize({ width: 480, height: 480, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer();
-      const preview = await sharp(merged).rotate().resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
-      thumbKey = `thumbs/${datePrefix}/${up.id}.jpg`;
-      previewKey = `previews/${datePrefix}/${up.id}.jpg`;
+      const thumb = await sharp(localPath).rotate().resize({ width: 480, height: 480, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 78 }).toBuffer();
+      const preview = await sharp(localPath).rotate().resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer();
+      thumbKey = `thumbs/${datePrefix}/${p.keyId}.jpg`;
+      previewKey = `previews/${datePrefix}/${p.keyId}.jpg`;
       await storage.putBuffer(thumbKey, thumb, "image/jpeg");
       await storage.putBuffer(previewKey, preview, "image/jpeg");
     } catch (e) {
-      console.warn(`[files] 无法为 ${up.filename} 生成缩略图：${(e as Error).message}`);
+      console.warn(`[files] 无法为 ${p.filename} 生成缩略图：${(e as Error).message}`);
     }
   }
-  const file = await prisma.file.create({
+  return prisma.file.create({
     data: {
       storageKey,
-      originalName: up.filename,
-      mime: up.mime,
-      size: up.size,
-      sha256,
+      originalName: p.filename,
+      mime: p.mime,
+      size: p.size,
+      sha256: p.sha256,
       thumbKey,
       previewKey,
+      durationSec: p.durationSec ?? null,
       uploadedById: actor.id,
     },
   });
-  await prisma.upload.update({ where: { id: up.id }, data: { status: "completed", fileId: file.id } });
-  await rm(dir, { recursive: true, force: true });
-  return file;
+}
+
+export const SIMPLE_UPLOAD_MAX = 10 * MB;
+
+/** 小程序：≤ 10 MB 的文件单次上传（multipart）；更大的文件用分片接口（小程序 SRS 6.2） */
+export async function simpleUpload(a: Actor | null, p: { filename: string; data: Buffer; durationSec?: number | null }) {
+  const actor = requireActor(a);
+  const t = fileTypeOf(p.filename);
+  if (!t) throw badRequest("FILE_TYPE_NOT_ALLOWED", "不支持的文件类型", { allowed: Object.keys(FILE_TYPES) });
+  if (!p.data.length) throw badRequest("FILE_SIZE_INVALID", "文件是空的");
+  if (p.data.length > SIMPLE_UPLOAD_MAX) throw badRequest("FILE_TOO_LARGE", "超过 10 MB 的文件请用分片上传");
+  const { randomUUID } = await import("node:crypto");
+  const id = randomUUID();
+  const dir = uploadTmpDir();
+  await mkdir(dir, { recursive: true });
+  const tmp = path.join(dir, `${id}.simple`);
+  await writeFile(tmp, p.data);
+  try {
+    const sha256 = createHash("sha256").update(p.data).digest("hex");
+    return await storeLocalFile(actor, tmp, { filename: p.filename.slice(0, 200), mime: t.mime, size: p.data.length, sha256, keyId: id, durationSec: p.durationSec });
+  } finally {
+    await rm(tmp, { force: true });
+  }
 }
 
 /** 直接写入一个文件（种子脚本 / 系统生成的占位图使用） */
@@ -233,6 +261,8 @@ export async function canReadOriginal(actor: Actor | null, fileId: string): Prom
       if (hasRole(actor, "designer", "operator")) return true;
       return false;
     }
+    case "objection":
+      return hasRole(actor, "operator");
     case "revenue":
     case "cost":
     case "payment":

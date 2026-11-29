@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },
   },
+  // “扫普通链接二维码打开小程序”的校验文件放在域名根路径（FR-MP-802）
+  async rewrites() {
+    return [{ source: "/:file([A-Za-z0-9_-]+\\.txt)", destination: "/api/v1/wx/verify-file/:file" }];
+  },
   async headers() {
     const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
     return [
