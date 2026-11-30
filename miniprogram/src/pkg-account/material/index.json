@@ -1,0 +1,1 @@
+{ "navigationBarTitleText": "素材详情", "usingComponents": { "upload-grid": "/components/upload-grid/index", "audio-item": "/components/audio-item/index" } }

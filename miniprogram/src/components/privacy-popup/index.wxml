@@ -1,0 +1,10 @@
+<view wx:if="{{show}}" class="mask" catchtouchmove="noop">
+  <view class="sheet" role="dialog" aria-label="隐私授权">
+    <view class="title">{{title}}</view>
+    <view class="body">为了{{reason}}请先阅读并同意<text class="link" bindtap="openContract">{{contractName}}</text>。不同意也可以继续浏览公开内容。</view>
+    <view class="btns">
+      <button class="btn btn-plain" bindtap="onDisagree">不同意</button>
+      <button id="privacy-agree-btn" class="btn btn-primary" open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree">同意并继续</button>
+    </view>
+  </view>
+</view>

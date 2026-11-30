@@ -1,0 +1,47 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{state === 'loading'}}" class="loading-more">加载中…</view>
+<net-error wx:elif="{{state === 'neterror'}}" bindretry="load"></net-error>
+<view wx:elif="{{state === 'notfound'}}" class="container"><view class="card mt16 center big">没有找到这个村落</view></view>
+<view wx:else>
+  <image wx:if="{{u.cover}}" class="cover" src="{{u.cover}}" mode="aspectFill" aria-hidden="true"></image>
+  <view wx:else class="cover" style="background: {{u.color}}"></view>
+  <view class="container">
+    <view class="card head" style="border-top-color: {{u.color}}">
+      <view class="muted small">{{u.cluster.name}}</view>
+      <view class="name">{{u.name}}</view>
+      <view wx:if="{{u.tags}}" class="pos">{{u.tags}}</view>
+      <view wx:if="{{u.levelText}}" class="tag mt8">{{u.levelText}}</view>
+      <view class="mt12">{{u.intro}}</view>
+    </view>
+    <view class="section">
+      <view class="section-title">确权成果（{{works.length}}）</view>
+      <view wx:for="{{works}}" wx:key="code" class="card el" data-code="{{item.code}}" bindtap="openTrace" role="button" aria-label="{{item.title}}">
+        <image wx:if="{{item.thumb}}" class="thumb" src="{{item.thumb}}" mode="aspectFill" lazy-load aria-hidden="true"></image>
+        <view wx:else class="thumb ph">{{item.code}}</view>
+        <view class="flex1 ml">
+          <view class="muted small">{{item.code}}{{item.disabled ? ' · 已停用' : ''}}</view>
+          <view class="elname">{{item.title}}</view>
+          <view class="small muted">{{item.kindText}}</view>
+        </view>
+        <text class="arrow">›</text>
+      </view>
+      <view wx:if="{{!works.length}}" class="muted">还没有确权成果</view>
+    </view>
+    <view wx:if="{{materials.length}}" class="section">
+      <view class="section-title">已收录素材（{{materials.length}}）</view>
+      <view wx:for="{{materials}}" wx:key="id" class="card el">
+        <image wx:if="{{item.thumb}}" class="thumb" src="{{item.thumb}}" mode="aspectFill" lazy-load aria-hidden="true"></image>
+        <view class="flex1 ml">
+          <view class="elname">{{item.title}}</view>
+          <view class="small muted">{{item.meta}}</view>
+          <view class="small">署名：{{item.attribution}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="card mt16 center">
+      <view>你也有本村的物产、技艺或故事？</view>
+      <button class="btn btn-primary mt12" bindtap="contribute">我也来交素材</button>
+    </view>
+    <button class="btn btn-ghost" open-type="share">分享这个村</button>
+  </view>
+</view>

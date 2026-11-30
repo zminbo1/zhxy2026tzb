@@ -5,6 +5,7 @@ import { listObjections } from "@/server/services/settlements";
 import { Badge, Empty, LinkButton, PageHeader } from "@/components/ui";
 import { formatDateTime } from "@/lib/format";
 import { ResolveForm } from "../settlements/[id]/client";
+import { signFileUrl } from "@/server/storage";
 
 export default async function Objections({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const a = (await getActor())!;
@@ -24,6 +25,10 @@ export default async function Objections({ searchParams }: { searchParams: Promi
                 <span>{o.raiserName}</span><span>{formatDateTime(o.createdAt)}</span>
               </div>
               <p className="mt-1">{o.content}</p>
+              {o.audioFileId && (
+                // 小程序提交的录音异议（FR-MP-603）
+                <audio controls preload="none" className="mt-2 w-full" src={`${signFileUrl(o.audioFileId, "original", 3600)}&inline=1`} />
+              )}
               {o.response && <p className="mt-1 text-brand-700">回复：{o.response}</p>}
               {o.status === "open" && hasRole(a, "operator") && <ResolveForm id={o.id} />}
             </li>

@@ -1,0 +1,15 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view class="mt16"></view>
+  <view wx:for="{{items}}" wx:key="id" class="card" data-id="{{item.id}}" bindtap="open" role="button">
+    <view class="row between">
+      <text class="tag">{{item.statusText}}</text>
+      <text class="muted small">{{item.dateText}}</text>
+    </view>
+    <view class="ttl mt8">{{item.title}}</view>
+    <view wx:if="{{item.inPublicity}}" class="small muted mt8">公示截止 {{item.endText}}，对本人分配有疑问可在“我的收益”里提出</view>
+  </view>
+  <net-error wx:if="{{netError}}" bindretry="load"></net-error>
+  <view wx:elif="{{loading}}" class="loading-more">加载中…</view>
+  <view wx:elif="{{loaded && !items.length}}" class="loading-more">暂无公示</view>
+</view>

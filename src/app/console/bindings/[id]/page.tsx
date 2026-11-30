@@ -29,7 +29,7 @@ export default async function BindingPage({ params }: { params: Promise<{ id: st
     <div className="max-w-5xl">
       <PageHeader
         title={<span>{b.code ? <span className="font-mono">{b.code}</span> : "绑定申请"} · {e.title}</span>}
-        desc={<span className="inline-flex flex-wrap items-center gap-2"><BindingStatus s={b.status} /><Badge>{label(ELEMENT_KINDS, e.kind)}</Badge>{b.isCrossUnit && <Badge tone="amber">跨村共有</Badge>}{b.isLegacy && <Badge tone="blue">历史条目</Badge>}{b.code && <Link href={`/trace/${b.code}`} className="underline">打开公开溯源页</Link>}</span>}
+        desc={<span className="inline-flex flex-wrap items-center gap-2"><BindingStatus s={b.status} /><Badge>{label(ELEMENT_KINDS, e.kind)}</Badge>{b.isCrossUnit && <Badge tone="amber">跨村共有</Badge>}{b.isLegacy && <Badge tone="blue">历史条目</Badge>}{b.code && <Link href={`/trace/${b.code}`} className="underline">打开公开溯源页</Link>}{b.code && <a href={`/api/v1/wxacode?type=trace&key=${b.code}`} className="underline">下载小程序码</a>}</span>}
       />
       {b.status === "disabled" && <Notice tone="red" className="mb-4">已于 {formatDate(b.disabledAt)} 停用：{b.disabledReason}</Notice>}
       {b.status === "rejected" && <Notice tone="red" className="mb-4">已驳回：{b.rejectReason}</Notice>}

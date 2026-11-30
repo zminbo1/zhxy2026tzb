@@ -1,0 +1,33 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<net-error wx:if="{{netError}}" bindretry="load"></net-error>
+<view wx:elif="{{missing}}" class="container"><view class="card mt16 center">这条公示不存在或已撤下</view></view>
+<view wx:elif="{{n}}" class="container">
+  <view class="card mt16">
+    <view class="row between"><text class="tag">{{n.statusText}}</text><text class="muted small">出单 {{n.issuedText}}</text></view>
+    <view class="big mt8">{{n.title}}</view>
+    <view wx:if="{{n.inPublicity}}" class="muted small mt8">公示截止 {{n.endText}}</view>
+  </view>
+  <view class="card">
+    <view class="label">汇总（元）</view>
+    <view class="kv"><text>新增收益</text><text>{{n.income}}</text></view>
+    <view class="kv"><text>直接成本与分摊</text><text>{{n.cost}}</text></view>
+    <view class="kv strong"><text>可分配收益</text><text>{{n.distributable}}</text></view>
+    <view class="kv"><text>素材贡献村民（{{n.contributorCount}} 人）</text><text>{{n.contributor}}</text></view>
+    <view class="kv"><text>运营主体</text><text>{{n.operator}}</text></view>
+    <view wx:if="{{n.loss}}" class="kv"><text>亏损（不分配）</text><text>{{n.loss}}</text></view>
+  </view>
+  <view wx:if="{{n.units.length}}" class="card">
+    <view class="label">各村集体分配（元）</view>
+    <view wx:for="{{n.units}}" wx:key="name" class="unit">
+      <view class="strong-name">{{item.name}}</view>
+      <view class="kv sub"><text>集体分配</text><text>{{item.collective}}</text></view>
+      <view class="kv sub"><text>其中文化基金</text><text>{{item.fund}}</text></view>
+      <view class="kv sub"><text>实得</text><text>{{item.net}}</text></view>
+    </view>
+  </view>
+  <view class="card">
+    <view class="small muted">个人分配不在公示栏显示。贡献人请登录后在“我的收益”查看本人金额，公示期内可提出异议。</view>
+    <button class="btn btn-primary mt12" bindtap="myEarnings">查看我的收益</button>
+  </view>
+</view>
+<view wx:else class="loading-more">加载中…</view>

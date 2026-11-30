@@ -1,0 +1,5 @@
+.wrap { padding: 16px 0 8px; }
+.count { font-size: 0.9375rem; color: #4E5D64; }
+.title { font-size: 1.375rem; font-weight: 700; margin-top: 2px; color: #1F2A30; }
+.bar { height: 6px; background: #DDE3DF; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.fill { height: 6px; background: #2F6F4F; border-radius: 3px; }

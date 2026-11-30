@@ -16,6 +16,8 @@ import { audit } from "../audit";
 import { notify } from "../notify";
 import { nextMaterialCode } from "../codes";
 import { attachFiles } from "./files";
+import { assertTextOk, materialFilesWhere, recomputeSecFlag, secHints, startMediaChecks } from "../miniprogram/content-check";
+import { mpFile } from "../miniprogram/media";
 import { MATERIAL_TYPES } from "@/lib/labels";
 import { shanghaiParts } from "@/lib/format";
 
@@ -61,6 +63,7 @@ export async function getMaterial(a: Actor | null, id: string) {
   if (!m) throw notFound("素材不存在");
   if (!(await canViewMaterial(actor, m))) throw forbidden();
   const files = await prisma.file.findMany({ where: { ownerType: "material", ownerId: id }, orderBy: { sortOrder: "asc" } });
+  const evidence = m.proxyEvidenceFileId ? await prisma.file.findUnique({ where: { id: m.proxyEvidenceFileId } }) : null;
   const reviews = await prisma.reviewRecord.findMany({ where: { targetType: "material", targetId: id }, orderBy: { createdAt: "asc" } });
   const reviewers = await prisma.user.findMany({ where: { id: { in: reviews.map((r) => r.reviewerId) } }, select: { id: true, realName: true } });
   const usedBy = await prisma.elementSource.findMany({
@@ -70,6 +73,11 @@ export async function getMaterial(a: Actor | null, id: string) {
   return {
     material: m,
     files,
+    /** 小程序用：带签名的文件地址（风险文件打码，不返回地址） */
+    mpFiles: await Promise.all(files.map((f) => mpFile(f))),
+    mpEvidence: evidence ? await mpFile(evidence) : null,
+    /** 机器检测提示（审核用） */
+    secHints: await secHints(id),
     reviews: reviews.map((r) => ({ ...r, reviewerName: reviewers.find((u) => u.id === r.reviewerId)?.realName ?? "" })),
     usedBy: usedBy.map((s) => ({
       element: { id: s.element.id, title: s.element.title, kind: s.element.kind, status: s.element.status },
@@ -296,6 +304,7 @@ export async function createContributorProfile(a: Actor | null, input: z.input<t
     const exist = await prisma.user.findUnique({ where: { phone: d.phone } });
     if (exist) return { id: exist.id, realName: exist.realName, alias: exist.alias, existed: true };
   }
+  await assertTextOk({ userId: actor.id, text: [d.realName, d.alias].filter(Boolean).join("\n"), targetType: "user", targetId: actor.id });
   const u = await prisma.user.create({
     data: { realName: d.realName, phone: d.phone ?? null, alias: d.alias ?? null, unitId: d.unitId, status: "profile", createdById: actor.id },
   });
@@ -334,9 +343,16 @@ export function validateForSubmit(m: MaterialFull, fileCount: number): { field: 
   return errs;
 }
 
-export async function submitMaterial(a: Actor | null, id: string) {
+export async function submitMaterial(a: Actor | null, id: string, opts: { channel?: "web" | "miniprogram" } = {}) {
   const actor = requireActor(a);
-  return tx(async (t) => {
+  // 文字内容安全（FR-MP-901）：在事务外调用微信接口；风险内容直接拒绝
+  const pre = await prisma.material.findUnique({ where: { id } });
+  if (!pre) throw notFound("素材不存在");
+  const textResult =
+    pre.status === "draft"
+      ? await assertTextOk({ userId: actor.id, text: [pre.title, pre.description, pre.sourceNote].filter(Boolean).join("\n"), targetType: "material", targetId: id })
+      : "pass";
+  const updated = await tx(async (t) => {
     // 行锁，防止重复提交
     await t.$executeRaw`SELECT 1 FROM "Material" WHERE id = ${id} FOR UPDATE`;
     const m = await t.material.findUnique({ where: { id }, include: materialInclude });
@@ -348,24 +364,70 @@ export async function submitMaterial(a: Actor | null, id: string) {
     if (errs.length) throw badRequest("SUBMIT_VALIDATION_FAILED", errs.map((e) => e.message).join("；"), errs);
 
     const code = m.code ?? (await nextMaterialCode(t, shanghaiParts(new Date()).year));
-    // 提交人本身是本村管理员 / 镇级审核员时，跳过村级初审（一个人不能审核自己提交的内容）
-    const skipVillage = isVillageAdminOf(actor, m.unitId) || (m.isPublicSymbol && inClusterScope(actor, "town_reviewer", m.unit.clusterId));
+    // 一个人不能审核自己提交的内容。FR-MP-404（网站与小程序一致）：
+    // 村级管理员提交（含代录入）的素材，本村有其他村级管理员时由其初审；没有时跳过村级初审，直接进入镇级终审。
+    // 镇级审核员登记的公共文化符号同样跳过村级初审。
+    let skipVillage = m.isPublicSymbol && inClusterScope(actor, "town_reviewer", m.unit.clusterId) && !isVillageAdminOf(actor, m.unitId);
+    let skipNote: string | null = null;
+    if (isVillageAdminOf(actor, m.unitId)) {
+      const others = await t.roleAssignment.count({ where: { role: "village_admin", unitId: m.unitId, userId: { not: actor.id }, user: { status: { not: "disabled" } } } });
+      if (others === 0) {
+        skipVillage = true;
+        skipNote = "本村仅一名管理员，已跳过村级初审";
+      }
+    }
     const status = skipVillage ? "village_approved" : "submitted";
     const updated = await t.material.update({
       where: { id },
       // 提交人记为实际点“提交”的人（用于“不能审核自己提交的内容”的判断）
-      data: { code, status, submittedAt: new Date(), lastReviewReason: null, submittedById: actor.id },
+      data: {
+        code,
+        status,
+        submittedAt: new Date(),
+        lastReviewReason: null,
+        submittedById: actor.id,
+        submitChannel: opts.channel ?? "web",
+        villageReviewSkipped: !!skipNote,
+        secFlag: textResult === "review" ? "review" : m.secFlag === "risky" ? "risky" : "none",
+      },
       include: materialInclude,
     });
-    await audit(t, { actorId: actor.id, action: "material.submit", entityType: "Material", entityId: id, before: { status: m.status }, after: { status, code }, ip: actor.ip });
+    if (skipNote) {
+      await t.reviewRecord.create({ data: { targetType: "material", targetId: id, stage: "village", decision: "skipped", reason: skipNote, reviewerId: actor.id } });
+    }
+    await audit(t, { actorId: actor.id, action: "material.submit", entityType: "Material", entityId: id, before: { status: m.status }, after: { status, code, channel: opts.channel ?? "web", villageReviewSkipped: !!skipNote }, ip: actor.ip });
     if (status === "submitted") {
-      const admins = await t.roleAssignment.findMany({ where: { role: "village_admin", unitId: m.unitId } });
+      const admins = await t.roleAssignment.findMany({ where: { role: "village_admin", unitId: m.unitId, userId: { not: actor.id } } });
       await notify(t, admins.map((r) => r.userId), { type: "material.submitted", title: `新素材待初审：${m.title}`, link: `/console/materials/${id}` });
     } else {
       const reviewers = await reviewersOfCluster(t, m.unit.clusterId);
       await notify(t, reviewers.filter((u) => u !== actor.id), { type: "material.village_approved", title: `素材待镇级终审：${m.title}`, link: `/console/materials/${id}` });
     }
     return updated;
+  });
+  // 图片 / 音频异步检测（FR-MP-902），事务提交之后发起
+  await startMediaChecks(id, actor.id);
+  return prisma.material.findUniqueOrThrow({ where: { id }, include: materialInclude });
+}
+
+/** FR-MP-902：审核人员删除被判为风险的文件（删除后才能入库） */
+export async function removeRiskyFile(a: Actor | null, materialId: string, fileId: string) {
+  const actor = requireActor(a);
+  const m = await prisma.material.findUnique({ where: { id: materialId }, include: { unit: true } });
+  if (!m) throw notFound("素材不存在");
+  const f = await prisma.file.findFirst({ where: { id: fileId, ...materialFilesWhere(materialId) } });
+  if (!f) throw notFound("文件不存在");
+  const reviewer =
+    (m.status === "submitted" && isVillageAdminOf(actor, m.unitId)) ||
+    (m.status === "village_approved" && inClusterScope(actor, "town_reviewer", m.unit.clusterId)) ||
+    hasRole(actor, "admin");
+  if (!reviewer) throw forbidden("只有当前审核环节的审核人员可以删除");
+  if (f.secResult !== "risky") throw forbidden("只能删除被判为风险的文件");
+  await tx(async (t) => {
+    await t.file.update({ where: { id: f.id }, data: { ownerType: "removed_risky", ownerId: materialId } });
+    if (m.proxyEvidenceFileId === f.id) await t.material.update({ where: { id: materialId }, data: { proxyEvidenceFileId: null } });
+    await recomputeSecFlag(t, materialId);
+    await audit(t, { actorId: actor.id, action: "material.remove_risky_file", entityType: "Material", entityId: materialId, after: { fileId }, ip: actor.ip });
   });
 }
 
@@ -434,6 +496,11 @@ export async function townReview(a: Actor | null, id: string, input: z.input<typ
     if (m.submittedById === actor.id) throw forbidden("不能审核自己提交的素材，请由另一名镇级审核员或管理员终审");
     if (m.status !== "village_approved") throw conflict("STATE_CONFLICT", "该素材不在待终审状态");
     if (d.decision === "return") throw badRequest("DECISION_INVALID", "镇级终审只能通过或驳回");
+    if (d.decision === "approve") {
+      // FR-MP-902：有风险文件的素材不能入库，直到删除该文件
+      const risky = await t.file.count({ where: { ...materialFilesWhere(id), secResult: "risky" } });
+      if (risky > 0) throw conflict("RISKY_FILE", "有文件被机器检测判为风险，请先删除该文件再通过");
+    }
     const reason = d.reason?.trim();
     if (d.decision === "reject" && !reason) throw badRequest("REASON_REQUIRED", "驳回原因必填");
     const approve = d.decision === "approve";

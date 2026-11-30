@@ -5,3 +5,6 @@ process.env.SESSION_SECRET = process.env.SESSION_SECRET ?? "test-secret-test-sec
 process.env.STORAGE_DRIVER = "local";
 process.env.STORAGE_LOCAL_DIR = "./data/test-storage";
 process.env.UPLOAD_TMP_DIR = "./data/test-uploads";
+// 测试里手动调用 dispatchWx()，不启用后台定时投递
+process.env.WX_DISPATCH_DISABLED = "true";
+process.env.WX_PROVIDER = "mock";

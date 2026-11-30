@@ -1,0 +1,3 @@
+.ttl { font-weight: 600; }
+.unread { border-left: 4px solid #B42318; }
+.unread .ttl { color: #A11D12; }

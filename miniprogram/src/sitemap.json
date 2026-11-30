@@ -1,0 +1,12 @@
+{
+  "desc": "溯源页、村落页、设计成果、公示栏允许被微信搜索收录；个人与工作台页面不收录",
+  "rules": [
+    { "action": "allow", "page": "pages/home/index" },
+    { "action": "allow", "page": "pages/trace/index" },
+    { "action": "allow", "page": "pages/units/index" },
+    { "action": "allow", "page": "pkg-public/unit/index" },
+    { "action": "allow", "page": "pkg-public/works/index" },
+    { "action": "allow", "page": "pkg-public/notices/index" },
+    { "action": "disallow", "page": "*" }
+  ]
+}

@@ -1,0 +1,7 @@
+.item { display: flex; align-items: center; }
+.ph { display: flex; align-items: center; justify-content: center; font-size: 0.8125rem; color: #4E5D64; }
+.ml { margin-left: 12px; }
+.ttl { font-weight: 600; }
+.danger { color: #B42318; }
+.warn { color: #8A4B00; }
+.ph { display: flex; align-items: center; justify-content: center; font-size: 0.8125rem; color: #4E5D64; }

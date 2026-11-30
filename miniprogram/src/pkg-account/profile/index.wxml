@@ -1,0 +1,26 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view class="muted mt16">素材署名和收益结算要用到你的姓名和所属村落。</view>
+  <view class="card mt12">
+    <text class="label">姓名（必填）</text>
+    <input class="input" placeholder="请填写真实姓名" maxlength="30" value="{{name}}" bindinput="onName" aria-label="姓名" />
+    <text class="label mt16">所属村落（必选）</text>
+    <view class="input picker" bindtap="openPicker" role="button" aria-label="选择所属村落">{{unitName || '点这里选择'}}<text class="arrow">{{lockUnit ? '' : '›'}}</text></view>
+    <view class="hint">{{lockUnit ? '所属村落已设置，修改请联系管理员' : '选好后不能自己改，请选准'}}</view>
+    <text class="label mt16">化名（选填）</text>
+    <input class="input" placeholder="不想署真名时用" maxlength="30" value="{{alias}}" bindinput="onAlias" aria-label="化名" />
+    <view class="hint">署名时可以选“写我的化名”。</view>
+  </view>
+  <button class="btn btn-primary" bindtap="save" disabled="{{busy}}">保存</button>
+</view>
+<view wx:if="{{showPicker}}" class="mask" bindtap="closePicker">
+  <scroll-view scroll-y class="sheet" catchtap="noop">
+    <view class="big">选择所属村落</view>
+    <view wx:for="{{groups}}" wx:key="area" wx:for-item="g">
+      <view class="area">{{g.area}}</view>
+      <view class="opts">
+        <view wx:for="{{g.units}}" wx:key="id" class="opt {{unitId === item.id ? 'on' : ''}}" data-id="{{item.id}}" data-name="{{item.name}}" bindtap="pick">{{item.name}}</view>
+      </view>
+    </view>
+  </scroll-view>
+</view>

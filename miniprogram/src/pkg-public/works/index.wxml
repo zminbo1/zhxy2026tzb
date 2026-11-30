@@ -1,0 +1,17 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view class="grid mt16">
+    <view wx:for="{{items}}" wx:key="code" class="cell" data-code="{{item.code}}" bindtap="open" role="button" aria-label="{{item.title}}，来自{{item.unitText}}">
+      <image wx:if="{{item.thumb}}" class="img" src="{{item.thumb}}" mode="aspectFill" lazy-load aria-hidden="true"></image>
+      <view wx:else class="img ph">{{item.code}}</view>
+      <view class="pad">
+        <view class="muted small">{{item.code}}{{item.status === 'disabled' ? ' · 已停用' : ''}}</view>
+        <view class="nm">{{item.title}}</view>
+        <view class="unit">{{item.unitText}}</view>
+      </view>
+    </view>
+  </view>
+  <net-error wx:if="{{netError}}" bindretry="load"></net-error>
+  <view wx:elif="{{loading}}" class="loading-more">加载中…</view>
+  <view wx:else class="loading-more">{{total ? (items.length < total ? '上拉看更多' : '共 ' + total + ' 项') : '暂无成果'}}</view>
+</view>

@@ -1,0 +1,9 @@
+<view class="grid cols{{columns}}" role="radiogroup">
+  <view wx:for="{{options}}" wx:key="key" class="opt {{item.key === value ? 'on' : ''}}" data-key="{{item.key}}" bindtap="pick" role="radio" aria-checked="{{item.key === value}}" aria-label="{{item.label}}，{{item.hint}}">
+    <view class="head">
+      <view class="radio">{{item.key === value ? '✓' : ''}}</view>
+      <view class="label">{{item.label}}</view>
+    </view>
+    <view class="hint">{{item.hint}}</view>
+  </view>
+</view>

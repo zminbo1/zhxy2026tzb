@@ -4,18 +4,31 @@ import { ZodError, type ZodType } from "zod";
 import { AppError, badRequest, forbidden } from "./errors";
 import { loadActor, type Actor } from "./auth/actor";
 import { SESSION_COOKIE, userIdFromToken } from "./auth/session";
+import { userIdFromAccessToken } from "./miniprogram/auth";
 
-/** 服务端组件 / 路由处理器中获取当前操作人 */
+/**
+ * 服务端组件 / 路由处理器中获取当前操作人。
+ * 网站用 Cookie 会话；小程序用 Authorization: Bearer（小程序 SRS 6.1），两者走同一套角色与单元范围校验。
+ */
 export async function getActor(): Promise<Actor | null> {
-  const c = await cookies();
-  const uid = await userIdFromToken(c.get(SESSION_COOKIE)?.value);
+  const h = await headers();
+  const auth = h.get("authorization");
+  let uid: string | null;
+  if (auth?.startsWith("Bearer ")) {
+    uid = await userIdFromAccessToken(auth.slice(7).trim());
+  } else {
+    const c = await cookies();
+    uid = await userIdFromToken(c.get(SESSION_COOKIE)?.value);
+  }
   if (!uid) return null;
   const actor = await loadActor(uid);
-  if (actor) {
-    const h = await headers();
-    actor.ip = clientIp(h);
-  }
+  if (actor) actor.ip = clientIp(h);
   return actor;
+}
+
+/** 请求来自小程序（X-Client: miniprogram），用于统计素材来源 */
+export function isMiniprogram(req: NextRequest) {
+  return (req.headers.get("x-client") ?? "").toLowerCase() === "miniprogram";
 }
 
 export function clientIp(h: Headers): string | null {
@@ -27,6 +40,8 @@ export function clientIp(h: Headers): string | null {
 /** CSRF 防护：写操作校验 Origin / Sec-Fetch-Site（配合 SameSite=Lax Cookie） */
 function checkCsrf(req: NextRequest) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return;
+  // Bearer 请求不带 Cookie，没有 CSRF 风险（小程序 SRS 6.1）
+  if (req.headers.get("authorization")?.startsWith("Bearer ")) return;
   const site = req.headers.get("sec-fetch-site");
   if (site === "cross-site") throw forbidden("跨站请求被拒绝");
   const origin = req.headers.get("origin");

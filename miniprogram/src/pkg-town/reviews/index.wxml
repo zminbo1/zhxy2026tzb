@@ -1,0 +1,20 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view wx:if="{{forbidden}}" class="notice notice-danger mt16">只有镇级审核员可以终审。</view>
+  <view wx:if="{{total}}" class="muted mt16">共 {{total}} 条，先交的排在前面</view>
+  <view wx:for="{{items}}" wx:key="id" class="card item mt12" data-id="{{item.id}}" bindtap="open" role="button">
+    <view class="thumb ph">{{item.typeText}}</view>
+    <view class="flex1 ml">
+      <view class="ttl">{{item.title}}</view>
+      <view class="muted small">{{item.unitName}} · {{item.who}}{{item.proxy ? '（代录入）' : ''}} · {{item.timeText}}</view>
+      <view wx:if="{{item.skipped}}" class="small warn">已跳过村级初审（本村仅一名管理员）</view>
+      <view wx:if="{{item.secFlag === 'risky'}}" class="small danger">⚠ 有风险文件</view>
+      <view wx:elif="{{item.secFlag === 'review'}}" class="small warn">⚠ 建议重点核对</view>
+      <view wx:if="{{!item.canReview}}" class="small muted">你提交的，需其他管理员审</view>
+    </view>
+    <text class="arrow">›</text>
+  </view>
+  <net-error wx:if="{{netError}}" bindretry="load"></net-error>
+  <view wx:elif="{{loading}}" class="loading-more">加载中…</view>
+  <view wx:elif="{{loaded && !items.length}}" class="loading-more">没有待终审的素材</view>
+</view>

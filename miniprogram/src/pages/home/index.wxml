@@ -1,0 +1,62 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<privacy-popup></privacy-popup>
+<view class="hero">
+  <view class="brand">{{home.brandName || '联村品牌'}}</view>
+  <view class="intro">{{home.brandIntro || '同源不同村，共建一个品牌。'}}</view>
+  <view class="actions">
+    <button class="act" bindtap="scan" aria-label="扫码查归属">
+      <text class="act-ic">⌗</text><text class="act-t">扫码查归属</text>
+    </button>
+    <button class="act" bindtap="openInput" aria-label="输入编号查询">
+      <text class="act-ic">#</text><text class="act-t">输入编号</text>
+    </button>
+  </view>
+</view>
+
+<net-error wx:if="{{netError}}" bindretry="load"></net-error>
+<view wx:elif="{{home}}" class="container">
+  <view class="section">
+    <view class="section-title">{{home.clusterName}} · 村落入口</view>
+    <view class="units {{largeFont ? 'cols4' : ''}}">
+      <view wx:for="{{home.units}}" wx:key="slug" class="unit" data-slug="{{item.slug}}" bindtap="openUnit" role="button" aria-label="{{item.name}}">
+        <view class="dot" style="background: {{item.color}}"></view>
+        <view class="unit-name">{{item.name}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">最新确权成果<text class="more" bindtap="openWorks">全部 ›</text></view>
+    <scroll-view scroll-x class="els" enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{home.latestElements}}" wx:key="code" class="el" data-code="{{item.code}}" bindtap="openTrace" role="button" aria-label="{{item.title}}，来自{{item.unitText}}">
+        <image wx:if="{{item.thumb}}" class="el-img" src="{{item.thumb}}" mode="aspectFill" lazy-load aria-hidden="true"></image>
+        <view wx:else class="el-img el-ph">{{item.code}}</view>
+        <view class="el-code">{{item.code}}</view>
+        <view class="el-name ellipsis">{{item.title}}</view>
+        <view class="el-unit">{{item.unitText}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">公示栏<text class="more" bindtap="openNotices">全部 ›</text></view>
+    <view wx:if="{{home.latestNotice}}" class="card" bindtap="openNotice" role="button">
+      <view class="row between"><text class="tag">{{home.latestNotice.inPublicity ? '公示中' : '结算公示'}}</text><text class="muted small">{{home.noticeDate}}</text></view>
+      <view class="mt8">{{home.latestNotice.title}}</view>
+    </view>
+    <view wx:else class="muted">暂无公示</view>
+  </view>
+
+  <view class="section center"><text class="link" bindtap="openAbout">关于平台与声明 ›</text></view>
+</view>
+<view wx:else class="loading-more">加载中…</view>
+
+<view wx:if="{{showInput}}" class="mask" bindtap="closeInput">
+  <view class="sheet" catchtap="noop">
+    <view class="big">输入确权编号</view>
+    <view class="hint">编号印在二维码旁边，例如 BD-005</view>
+    <input class="input mt12" placeholder="BD-005" value="{{codeInput}}" bindinput="onCode" bindconfirm="query" focus="{{showInput}}" confirm-type="search" />
+    <view wx:if="{{inputError}}" class="err">{{inputError}}</view>
+    <button class="btn btn-primary mt16" bindtap="query">查询</button>
+  </view>
+</view>

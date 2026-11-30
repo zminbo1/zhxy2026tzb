@@ -93,6 +93,8 @@ model User {
   unitId      String?
   status      UserStatus @default(active)
   largeFont   Boolean    @default(false)
+  /// +1 即吊销该账号的全部小程序访问令牌（停用、角色变更、注销时）
+  tokenVersion Int       @default(0)
   createdById String?
   lastLoginAt DateTime?
   anonymizedAt DateTime?
@@ -213,6 +215,12 @@ model Material {
   lastReviewReason    String?
   isLegacy            Boolean        @default(false)
   legacyKey           String?        @unique
+  /// 小程序 SRS 7.2：提交渠道 web / miniprogram
+  submitChannel       String         @default("web")
+  /// 内容安全标记 none / review（建议重点核对）/ risky（有风险文件）
+  secFlag             String         @default("none")
+  /// FR-MP-404：本村仅一名管理员，已跳过村级初审
+  villageReviewSkipped Boolean       @default(false)
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
@@ -272,6 +280,10 @@ model File {
   purpose         String?
   sortOrder       Int      @default(0)
   isPublicPreview Boolean  @default(false)
+  /// 内容安全（小程序 SRS 7.2）：pending / pass / review / risky / not_applicable（视频）/ unchecked（无 openid，未检测）；null 表示未提交
+  secResult       String?
+  /// 录音、视频时长（秒，小程序上传时提供）
+  durationSec     Int?
   uploadedById    String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -578,6 +590,8 @@ model Objection {
   lineId       String?
   raisedById   String
   content      String
+  /// 小程序 FR-MP-603：录音异议
+  audioFileId  String?
   status       String    @default("open") // open / resolved
   response     String?
   resolvedById String?
@@ -632,12 +646,15 @@ model Notification {
   body      String    @default("")
   link      String?
   readAt    DateTime?
+  /// 微信订阅消息投递状态：null 不需要 / pending 待发 / processing 发送中 / done 已处理
+  wxState   String?
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt])
+  @@index([wxState])
 }
 
 /// 只允许插入（数据库触发器禁止 UPDATE / DELETE）
@@ -683,4 +700,106 @@ model SiteContent {
   contentMarkdown String
   updatedById     String?
   updatedAt       DateTime @updatedAt
+}
+
+// ───────────── 微信小程序（小程序 SRS 第 7 节） ─────────────
+
+/// 微信身份：openid 只是绑定在账号（手机号）上的一种登录方式；session_key 不落库
+model WechatIdentity {
+  id          String    @id @default(cuid())
+  userId      String
+  appId       String
+  openid      String
+  unionid     String?
+  boundAt     DateTime  @default(now())
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([appId, openid])
+  @@unique([appId, userId])
+}
+
+/// 小程序刷新令牌（只存哈希）
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  client    String    @default("miniprogram")
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// 一次性登录票据（改绑确认）
+model LoginTicket {
+  id        String    @id // sha256(ticket)
+  kind      String
+  payload   Json
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+/// 订阅额度：templateKey 是业务名（如 review_result），不是微信模板 ID
+model SubscriptionQuota {
+  userId      String
+  templateKey String
+  remaining   Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@id([userId, templateKey])
+}
+
+/// 微信订阅消息日志（排查“没收到通知”）
+model WxMessageLog {
+  id             String   @id @default(cuid())
+  userId         String
+  templateKey    String
+  notificationId String?
+  /// sent / failed / skipped_no_quota / skipped_no_openid / skipped_no_template
+  status         String
+  errCode        Int?
+  errMsg         String?
+  sentAt         DateTime @default(now())
+
+  @@index([userId, sentAt])
+}
+
+/// 内容检测记录：异步结果按 traceId 回填
+model ContentCheck {
+  id         String   @id @default(cuid())
+  /// material / file / objection / user
+  targetType String
+  targetId   String
+  /// text / image / audio
+  kind       String
+  traceId    String?
+  /// pass / review / risky / pending
+  result     String
+  label      String?
+  checkedAt  DateTime @default(now())
+
+  @@index([traceId])
+  @@index([targetType, targetId])
+}
+
+/// 小程序码缓存（P1）
+model WxaCode {
+  id        String   @id @default(cuid())
+  type      String
+  key       String
+  fileKey   String
+  createdAt DateTime @default(now())
+
+  @@unique([type, key])
+}
+
+/// 键值缓存（微信 access_token 等，多实例共享同一刷新入口）
+model KvCache {
+  key       String   @id
+  value     String
+  expiresAt DateTime
 }

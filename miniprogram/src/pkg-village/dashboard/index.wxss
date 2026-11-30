@@ -1,0 +1,5 @@
+.stats { display: flex; flex-wrap: wrap; margin: 0 -5px; }
+.stat { width: calc(33.33% - 10px); margin: 5px; background: #fff; border: 1px solid #DDE3DF; border-radius: 12px; padding: 12px; box-sizing: border-box; text-align: center; min-height: 88px; }
+.stat.main { width: calc(100% - 10px); background: #2F6F4F; color: #fff; border: none; }
+.num { font-size: 1.75rem; font-weight: 700; }
+.strong { font-weight: 700; font-size: 1.125rem; }

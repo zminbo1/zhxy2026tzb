@@ -1,0 +1,4 @@
+.kv { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid #EEF1EF; }
+.strong { font-weight: 700; font-size: 1.125rem; color: #1F5A3D; }
+.right { text-align: right; }
+.ok { color: #1F5A3D; }

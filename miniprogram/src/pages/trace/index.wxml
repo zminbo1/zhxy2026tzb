@@ -1,0 +1,57 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{state === 'loading'}}" class="container">
+  <view class="card mt16"><view class="muted">{{code}}</view><view class="big">正在查询…</view></view>
+</view>
+
+<net-error wx:elif="{{state === 'neterror'}}" bindretry="retry"></net-error>
+
+<view wx:elif="{{state === 'notfound'}}" class="container">
+  <view class="card mt16 center">
+    <view class="big">没有找到这个编号</view>
+    <view class="muted mt8">请核对二维码旁的编号，或在下面输入查询</view>
+  </view>
+  <view class="card">
+    <input class="input" placeholder="例如 BD-005" value="{{input}}" bindinput="onInput" bindconfirm="search" confirm-type="search" aria-label="输入确权编号" />
+    <view wx:if="{{inputError}}" class="err">{{inputError}}</view>
+    <button class="btn btn-primary mt12" bindtap="search">查询</button>
+  </view>
+  <button class="btn btn-plain" bindtap="goHome">回首页</button>
+</view>
+
+<view wx:elif="{{r}}" class="container">
+  <view wx:if="{{r.status === 'disabled'}}" class="notice notice-warn mt16">⚠ 该确权编号已于 {{r.disabledText}} 停用{{r.disabledReason ? '：' + r.disabledReason : ''}}。以下信息仅供查询历史归属。</view>
+  <view class="card head mt16">
+    <view class="code">{{r.code}}</view>
+    <view class="name">{{r.title}}</view>
+    <view class="kv"><text class="k">所属村落</text><text class="v strong" bindtap="openUnit">{{r.unitText}} ›</text></view>
+    <view class="kv"><text class="k">署名</text><text class="v strong">{{r.signature}}</text></view>
+  </view>
+
+  <image wx:if="{{showImage && r.thumb}}" class="preview" src="{{r.thumb}}" mode="aspectFill" lazy-load bindtap="preview" aria-label="{{r.title}}预览图，点击查看大图"></image>
+
+  <view class="card">
+    <view class="kv"><text class="k">元素类型</text><text class="v">{{r.kindText}}</text></view>
+    <view wx:if="{{r.authText}}" class="kv"><text class="k">授权方式</text><text class="v">{{r.authText}}</text></view>
+    <view wx:if="{{r.description}}" class="kv"><text class="k">说明</text><text class="v">{{r.description}}</text></view>
+    <view wx:if="{{r.isCrossUnit}}" class="kv"><text class="k">跨村共有</text><text class="v">是</text></view>
+    <view class="kv"><text class="k">确权日期</text><text class="v">{{r.dateText}}</text></view>
+    <view wx:if="{{r.contentHash}}" class="kv"><text class="k">内容摘要</text><text class="v hash">{{r.contentHash}}</text></view>
+  </view>
+
+  <view wx:if="{{r.sourceView.length}}" class="card">
+    <view class="label">素材由谁提供</view>
+    <view wx:for="{{r.sourceView}}" wx:key="title" class="mat">
+      <view class="mat-title">{{item.title}}</view>
+      <view class="small muted">{{item.meta}}</view>
+      <view class="small">署名：{{item.attribution}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{r.externalUrl}}" class="card">
+    <view class="label">VR 全景 / 外部链接</view>
+    <button class="btn btn-ghost" bindtap="copyLink">复制链接，在浏览器中打开</button>
+  </view>
+
+  <button class="btn btn-primary" open-type="share">分享给朋友</button>
+  <view class="statement">{{r.legalNotice}}</view>
+</view>

@@ -1,0 +1,24 @@
+.hero { background: linear-gradient(160deg, #2F6F4F, #24573E); color: #fff; padding: 20px 16px 24px; }
+.brand { font-size: 1.625rem; font-weight: 700; }
+.intro { font-size: 1rem; margin-top: 6px; opacity: 0.95; line-height: 1.6; }
+.actions { display: flex; margin-top: 18px; }
+.act { flex: 1; background: #fff; color: #1F2A30; border-radius: 14px; min-height: 76px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.act + .act { margin-left: 12px; }
+.act-ic { font-size: 1.5rem; color: #2F6F4F; font-weight: 700; line-height: 1.2; }
+.act-t { font-size: 1.125rem; font-weight: 700; }
+.units { display: flex; flex-wrap: wrap; margin: 0 -4px; }
+.unit { width: calc(20% - 8px); margin: 4px; min-height: 64px; background: #fff; border: 1px solid #DDE3DF; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; padding: 6px 0; }
+.dot { width: 14px; height: 14px; border-radius: 7px; }
+.unit-name { font-size: 0.875rem; margin-top: 4px; }
+.els { white-space: nowrap; }
+.el { display: inline-block; width: 9.5rem; margin-right: 10px; background: #fff; border: 1px solid #DDE3DF; border-radius: 12px; overflow: hidden; vertical-align: top; white-space: normal; }
+.el-img { width: 100%; height: 6rem; background: #E9ECEA; display: block; }
+.el-code { font-size: 0.8125rem; color: #4E5D64; padding: 6px 10px 0; }
+.el-name { font-size: 0.9375rem; font-weight: 600; padding: 0 10px; }
+.el-unit { font-size: 0.875rem; color: #2F6F4F; padding: 0 10px 8px; }
+.link { color: #2F6F4F; display: inline-flex; min-height: 44px; align-items: center; }
+.mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; }
+.sheet { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.err { color: #B42318; font-size: 0.9375rem; margin-top: 6px; }
+.cols4 .unit { width: calc(25% - 8px); }
+.el-ph { display: flex; align-items: center; justify-content: center; color: #4E5D64; font-family: Menlo, monospace; }

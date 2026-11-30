@@ -1,0 +1,1 @@
+{ "component": true, "usingComponents": { "audio-item": "/components/audio-item/index", "status-tag": "/components/status-tag/index", "net-error": "/components/net-error/index" } }

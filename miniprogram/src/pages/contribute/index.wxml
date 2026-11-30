@@ -1,0 +1,36 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view class="container">
+  <view class="card intro mt16">
+    <view class="big">把村里的好东西记下来</view>
+    <view class="mt8">拍几张照片、录一段话，说说它是什么、从哪来。村里和镇里审核后会收录，被设计使用、产生收益时，会按约定分给你。</view>
+    <view class="steps">
+      <view class="st"><text class="n">1</text>说说是什么</view>
+      <view class="st"><text class="n">2</text>拍照录音</view>
+      <view class="st"><text class="n">3</text>署名</view>
+      <view class="st"><text class="n">4</text>授权</view>
+    </view>
+  </view>
+
+  <button wx:if="{{loggedIn}}" class="btn btn-primary big-btn" bindtap="start">开始交一条素材</button>
+  <block wx:else>
+    <button class="btn btn-primary big-btn" bindtap="login">登录后交素材</button>
+    <view class="hint center">用微信绑定的手机号，点一下就能登录</view>
+  </block>
+
+  <view wx:if="{{drafts.length}}" class="section">
+    <view class="section-title">没交完的草稿</view>
+    <view wx:for="{{drafts}}" wx:key="key" class="card draft">
+      <view class="flex1" data-key="{{item.key}}" bindtap="continueDraft" role="button" aria-label="继续填写：{{item.title}}">
+        <view class="dtitle">{{item.title}} <text wx:if="{{item.modeText}}" class="tag">{{item.modeText}}</text></view>
+        <view class="muted small">{{item.stepText}} · {{item.fileCount}} 个文件 · {{item.timeText}}</view>
+      </view>
+      <button class="btn btn-ghost btn-sm" data-key="{{item.key}}" bindtap="continueDraft">继续</button>
+      <button class="del" data-key="{{item.key}}" bindtap="deleteDraft" aria-label="删除草稿">删除</button>
+    </view>
+  </view>
+
+  <view wx:if="{{loggedIn}}" class="section list-group">
+    <view class="list-item" bindtap="mine" role="button"><text class="flex1">我交过的素材</text><text class="arrow">›</text></view>
+    <view wx:if="{{isAdmin}}" class="list-item" bindtap="proxy" role="button"><text class="flex1">替老人代录入 / 登记公共文化符号</text><text class="arrow">›</text></view>
+  </view>
+</view>

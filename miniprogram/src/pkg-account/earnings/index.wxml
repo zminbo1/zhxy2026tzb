@@ -1,0 +1,38 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{state === 'loading'}}" class="loading-more">加载中…</view>
+<net-error wx:elif="{{state === 'error'}}" bindretry="load"></net-error>
+<view wx:else class="container">
+  <view class="card sum mt16">
+    <view class="muted">累计应得（元）</view>
+    <view class="amount">{{totalText}}</view>
+    <view class="small">其中已登记付款 {{paidText}} 元</view>
+    <button class="btn btn-ghost btn-sm mt12" bindtap="subscribe">接收到账提醒</button>
+  </view>
+
+  <view wx:if="{{!groups.length}}" class="muted center mt24">还没有收益分配。你的素材被设计使用并产生收益后，会在季度结算公示时显示在这里。</view>
+
+  <view wx:for="{{groups}}" wx:for-item="g" wx:key="settlementId" class="card">
+    <view class="row between">
+      <text class="label">{{g.period}}</text>
+      <text class="tag">{{g.statusText}}</text>
+    </view>
+    <view class="small muted">本期应得 {{g.dueText}} 元，已付 {{g.paidText}} 元<text wx:if="{{g.issued}}">；公示截止 {{g.endText}}</text></view>
+    <view wx:for="{{g.lines}}" wx:key="id" class="line">
+      <view class="row between">
+        <view class="flex1">
+          <view class="strong">{{item.code}} {{item.title}}</view>
+          <view class="small {{item.paid ? 'ok' : 'muted'}}">{{item.paid ? '✓ 已付款 ' + item.paidText : '未付款'}}</view>
+        </view>
+        <view class="money">{{item.amountText}} 元</view>
+      </view>
+      <view wx:if="{{item.objection}}" class="notice {{item.objection.open ? 'notice-warn' : 'notice-info'}} mt8">
+        <view>我的疑问：{{item.objection.content}}</view>
+        <view wx:if="{{item.objection.response}}" class="mt8">运营方回复：{{item.objection.response}}</view>
+        <view wx:else class="mt8">等运营方回复</view>
+      </view>
+      <view wx:if="{{item.canObject}}" class="row mt8" style="justify-content: flex-end">
+        <button class="btn btn-ghost btn-sm" data-line="{{item.id}}" data-settlement="{{g.settlementId}}" bindtap="object">有疑问</button>
+      </view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,6 @@
+.sum { background: #E6F0EA; border-color: #CFE0D6; }
+.amount { font-size: 2rem; font-weight: 700; color: #1F5A3D; }
+.money { font-size: 1.25rem; font-weight: 700; color: #1F5A3D; margin-left: 8px; }
+.strong { font-weight: 600; }
+.line { padding: 10px 0; border-top: 1px solid #EEF1EF; margin-top: 8px; }
+.ok { color: #1F5A3D; }

@@ -1,0 +1,20 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<view wx:if="{{state === 'loading'}}" class="loading-more">加载中…</view>
+<net-error wx:elif="{{state === 'error'}}" bindretry="load"></net-error>
+<view wx:elif="{{state === 'forbidden'}}" class="container"><view class="notice notice-danger mt16">只有村级管理员可以查看本村收益。</view></view>
+<view wx:else class="container">
+  <view wx:if="{{!items.length}}" class="muted center mt24">本村还没有结算分配</view>
+  <view wx:for="{{items}}" wx:key="settlementId" class="card mt16">
+    <view class="row between"><text class="label">{{item.period}}</text><text class="tag">{{item.statusText}}</text></view>
+    <view class="kv"><text class="muted">集体分配</text><text>{{item.collectiveText}} 元</text></view>
+    <view class="kv"><text class="muted">其中社区文化发展基金</text><text>{{item.fundText}} 元</text></view>
+    <view class="kv"><text class="muted">实得</text><text class="strong">{{item.netText}} 元</text></view>
+    <view wx:if="{{item.contributors.length}}" class="mt12">
+      <view class="label">本村贡献人应得</view>
+      <view wx:for="{{item.contributors}}" wx:for-item="c" wx:key="lineId" class="kv">
+        <view class="flex1"><view>{{c.name}}</view><view class="muted small">{{c.elementCode}}</view></view>
+        <view class="right"><view>{{c.amountText}} 元</view><view class="small {{c.paid ? 'ok' : 'muted'}}">{{c.paid ? '✓ 已付款' : '未付款'}}</view></view>
+      </view>
+    </view>
+  </view>
+</view>

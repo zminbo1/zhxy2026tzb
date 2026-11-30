@@ -1,0 +1,5 @@
+<view class="wrap">
+  <view class="count">第 {{step}} 步 / 共 {{total}} 步</view>
+  <view class="title">{{title}}</view>
+  <view class="bar"><view class="fill" style="width: {{step / total * 100}}%"></view></view>
+</view>

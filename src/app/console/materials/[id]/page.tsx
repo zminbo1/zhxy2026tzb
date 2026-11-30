@@ -35,7 +35,7 @@ export default async function ConsoleMaterial({ params, searchParams }: { params
         actions={canEditDraft ? <LinkButton href={`/console/materials/new?mode=${m.isPublicSymbol ? "public" : "proxy"}&id=${m.id}`}>编辑草稿</LinkButton> : undefined}
       />
       {(canVillage || canTown) && <ReviewActions id={m.id} stage={canVillage ? "village" : "town"} />}
-      <MaterialDetail d={d} />
+      <MaterialDetail d={d} canRemoveRisky={canVillage || canTown || hasRole(a, "admin")} />
       {hasRole(a, "admin") && m.status !== "draft" && (
         <UnlockEdit id={m.id} current={{ unitId: m.unitId, type: m.type, sourceNote: m.sourceNote }} units={units.map((u) => ({ id: u.id, name: u.name }))} />
       )}

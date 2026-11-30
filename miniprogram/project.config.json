@@ -1,0 +1,33 @@
+{
+  "description": "联村品牌设计确权平台 · 微信小程序（用微信开发者工具导入 miniprogram 目录）",
+  "miniprogramRoot": "src/",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "liancun-miniprogram",
+  "setting": {
+    "useCompilerPlugins": [
+      "typescript"
+    ],
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "urlCheck": true,
+    "ignoreUploadUnusedFiles": true,
+    "uploadWithSourceMap": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "suffix",
+        "value": ".md"
+      }
+    ],
+    "include": []
+  },
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  }
+}

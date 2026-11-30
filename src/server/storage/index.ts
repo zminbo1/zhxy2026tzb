@@ -9,7 +9,8 @@ export interface StorageProvider {
   putFile(key: string, localPath: string, mime: string): Promise<void>;
   putBuffer(key: string, buf: Buffer, mime: string): Promise<void>;
   getBuffer(key: string): Promise<Buffer>;
-  getStream(key: string): Promise<{ stream: ReadableStream; size?: number }>;
+  /** range 仅本地磁盘支持（视频、录音拖动播放） */
+  getStream(key: string, range?: { start: number; end: number }): Promise<{ stream: ReadableStream; size?: number }>;
   delete(key: string): Promise<void>;
   /** 返回直连签名地址；返回 null 表示由应用自身代理下载 */
   presignedUrl(key: string, ttlSec: number, filename: string, mime: string): Promise<string | null>;
@@ -35,10 +36,10 @@ class LocalStorage implements StorageProvider {
   async getBuffer(key: string) {
     return readFile(this.p(key));
   }
-  async getStream(key: string) {
+  async getStream(key: string, range?: { start: number; end: number }) {
     const f = this.p(key);
     const s = await stat(f);
-    return { stream: Readable.toWeb(createReadStream(f)) as ReadableStream, size: s.size };
+    return { stream: Readable.toWeb(createReadStream(f, range)) as ReadableStream, size: s.size };
   }
   async delete(key: string) {
     await rm(this.p(key), { force: true });
@@ -130,10 +131,12 @@ function secret() {
   return process.env.SESSION_SECRET ?? "dev-secret";
 }
 
-export function signFileUrl(fileId: string, variant: "original", ttlSec = 600) {
-  const exp = Math.floor(Date.now() / 1000) + ttlSec;
+export type FileVariant = "original" | "thumb" | "preview";
+
+export function signFileUrl(fileId: string, variant: FileVariant, ttlSec = 600, expOverride?: number) {
+  const exp = expOverride ?? Math.floor(Date.now() / 1000) + ttlSec;
   const sig = createHmac("sha256", secret()).update(`${fileId}:${variant}:${exp}`).digest("base64url");
-  return `/api/v1/files/${fileId}/download?exp=${exp}&sig=${sig}`;
+  return `/api/v1/files/${fileId}/download?exp=${exp}&sig=${sig}${variant === "original" ? "" : `&variant=${variant}`}`;
 }
 
 export function verifyFileSig(fileId: string, variant: string, exp: string | null, sig: string | null) {

@@ -1,0 +1,8 @@
+.intro { background: #E6F0EA; border-color: #CFE0D6; }
+.steps { display: flex; margin-top: 14px; }
+.st { flex: 1; text-align: center; font-size: 0.875rem; color: #24573E; }
+.n { display: block; width: 28px; height: 28px; line-height: 28px; border-radius: 14px; background: #2F6F4F; color: #fff; margin: 0 auto 4px; font-weight: 700; }
+.big-btn { min-height: 60px; font-size: 1.25rem; margin-top: 8px; }
+.draft { display: flex; align-items: center; }
+.dtitle { font-weight: 600; }
+.del { min-width: 52px; min-height: 44px; display: flex; align-items: center; justify-content: center; color: #B42318; font-size: 0.9375rem; margin-left: 4px; }

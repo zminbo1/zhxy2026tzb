@@ -1,0 +1,139 @@
+<page-meta root-font-size="{{rootFontSize}}"></page-meta>
+<privacy-popup></privacy-popup>
+
+<view wx:if="{{!ready}}" class="loading-more">加载中…</view>
+
+<!-- 提交成功 -->
+<view wx:elif="{{submittedText}}" class="container">
+  <view class="card done mt24">
+    <view class="ok-ic">✓</view>
+    <view class="big">{{submittedText}}</view>
+    <view class="muted mt8">审核有结果会通知你，也可以在“我的素材”里看进度。</view>
+  </view>
+  <button class="btn btn-primary" bindtap="viewMine">看看我交的素材</button>
+  <button class="btn btn-ghost mt12" bindtap="again">再交一条</button>
+</view>
+
+<view wx:else class="container page">
+  <step-header step="{{d.step}}" total="4" title="{{stepTitles[d.step - 1]}}"></step-header>
+
+  <view wx:if="{{offline}}" class="notice notice-warn">没有网络。{{texts.savedOffline}}</view>
+  <view wx:if="{{d.returnReason}}" class="notice notice-danger">被退回的原因：{{d.returnReason}}。改好后重新提交即可。</view>
+  <view wx:if="{{d.mode === 'proxy'}}" class="notice notice-info">正在替 {{d.proxyContributor.name}} 代录入</view>
+  <view wx:if="{{d.mode === 'public_symbol'}}" class="notice notice-info">公共文化符号：全村共有，来源社区为本村，按 CC BY-SA 4.0 对外许可，收益归村集体。</view>
+
+  <!-- 第 1 步：说说这是什么 -->
+  <view wx:if="{{d.step === 1}}">
+    <view class="section">
+      <text class="label">这是什么？（点一个）</text>
+      <option-cards options="{{categories}}" value="{{d.type}}" columns="2" bindchange="pickCategory"></option-cards>
+    </view>
+    <view class="section">
+      <text class="label">起个标题</text>
+      <input class="input" placeholder="比如：我家的笋田" maxlength="{{limits.title}}" value="{{d.title}}" bindinput="onTitle" aria-label="标题" />
+    </view>
+    <view class="section">
+      <text class="label">所属村落</text>
+      <view class="input picker">{{d.unitName || '还没有所属村落'}}</view>
+      <view class="hint">素材只能登记到自己所属的村落</view>
+    </view>
+    <view class="section">
+      <text class="label">说一说</text>
+      <textarea class="textarea" placeholder="它是什么、在哪里、有什么故事" maxlength="{{limits.description}}" value="{{d.description}}" bindinput="onDesc" aria-label="描述"></textarea>
+      <view class="counter">{{d.description.length}}/{{limits.description}}</view>
+      <view class="hint">{{texts.describeHint}}</view>
+      <view wx:if="{{d.descriptionAudio}}" class="mt12">
+        <upload-grid items="{{[d.descriptionAudio]}}" bindretry="retryFile" bindremove="removeDescriptionAudio"></upload-grid>
+      </view>
+      <button wx:else class="btn btn-ghost mt12" bindtap="recordDescription">🎙 不想打字，直接录音</button>
+    </view>
+  </view>
+
+  <!-- 第 2 步：拍照片、录声音 -->
+  <view wx:if="{{d.step === 2}}">
+    <view class="tools">
+      <button class="tool" bindtap="takePhoto" aria-label="拍照"><text class="tic">📷</text><text>拍照</text></button>
+      <button class="tool" bindtap="takeVideo" aria-label="拍视频"><text class="tic">🎥</text><text>拍视频</text></button>
+      <button class="tool" bindtap="fromAlbum" aria-label="从相册选"><text class="tic">🖼</text><text>从相册选</text></button>
+      <button class="tool" bindtap="recordAudio" aria-label="录音"><text class="tic">🎙</text><text>录音</text></button>
+    </view>
+    <view class="hint">{{texts.longVideoHint}}</view>
+    <view class="section">
+      <view class="label">已添加 {{d.files.length}} / {{limits.files}} 个</view>
+      <upload-grid items="{{d.files}}" bindretry="retryFile" bindremove="removeFile"></upload-grid>
+      <view wx:if="{{!d.files.length}}" class="muted center empty">还没有照片或录音，点上面的按钮添加</view>
+    </view>
+  </view>
+
+  <!-- 第 3 步：谁提供的、怎么署名 -->
+  <view wx:if="{{d.step === 3}}">
+    <view class="section">
+      <text class="label">提供人</text>
+      <view class="card">
+        <view wx:if="{{d.mode === 'self'}}" class="row between contrib"><text class="flex1">我自己</text><text class="share">100%</text></view>
+        <view wx:if="{{d.mode === 'proxy'}}" class="row between contrib"><text class="flex1">{{d.proxyContributor.name}}</text><text class="share">100%</text></view>
+        <view wx:if="{{d.mode === 'public_symbol'}}" class="row between contrib"><text class="flex1">{{d.unitName}}（来源社区）</text><text class="share">100%</text></view>
+      </view>
+      <view wx:if="{{d.mode === 'self'}}" class="hint">多人一起提供的，请让村干部代录入，或到网站上填写占比。</view>
+    </view>
+    <view wx:if="{{d.mode !== 'public_symbol'}}" class="section">
+      <text class="label">怎么署名？</text>
+      <option-cards options="{{attributions}}" value="{{d.attribution}}" bindchange="pickAttribution"></option-cards>
+      <view wx:if="{{d.attribution === 'alias' && d.mode === 'self'}}" class="mt12">
+        <input class="input" placeholder="你的化名" maxlength="30" value="{{d.alias}}" bindinput="onAlias" aria-label="化名" />
+      </view>
+      <view wx:if="{{d.attribution === 'alias' && d.mode === 'proxy'}}" class="hint">代录入的化名请在新建贡献人时填写；没有化名时显示“本村村民”。</view>
+    </view>
+    <view class="section">
+      <text class="label">这是从哪来的？（来源说明）</text>
+      <view class="chips">
+        <view wx:for="{{sourceChips}}" wx:key="*this" class="chip" data-v="{{item}}" bindtap="pickSource" role="button">{{item}}</view>
+      </view>
+      <textarea class="textarea short mt8" placeholder="{{d.mode === 'public_symbol' ? '例如：村委会与传承人联合授权' : '点上面的常用说法，或者自己写'}}" maxlength="{{limits.sourceNote}}" value="{{d.sourceNote}}" bindinput="onSource" aria-label="来源说明"></textarea>
+      <view class="counter">{{d.sourceNote.length}}/{{limits.sourceNote}}</view>
+    </view>
+  </view>
+
+  <!-- 第 4 步：授权 / 授权凭证 -->
+  <view wx:if="{{d.step === 4}}">
+    <view wx:if="{{d.mode !== 'public_symbol'}}" class="section">
+      <text class="label">给谁用？（授权级别）</text>
+      <option-cards options="{{authLevels}}" value="{{d.licenseLevel}}" bindchange="pickAuth"></option-cards>
+    </view>
+    <view wx:else class="section card">
+      <view class="label">授权级别</view>
+      <view>对外许可（CC BY-SA 4.0）：公共文化符号固定为这一级。</view>
+    </view>
+
+    <view wx:if="{{d.mode === 'proxy'}}" class="section">
+      <text class="label">授权凭证（二选一，必填）</text>
+      <view class="tools">
+        <button class="tool wide" bindtap="evidencePhoto"><text class="tic">📄</text><text>拍授权书照片</text></button>
+        <button class="tool wide" bindtap="evidenceAudio"><text class="tic">🎙</text><text>录本人口头同意</text></button>
+      </view>
+      <view class="hint">录音时请本人说：“我同意把这些素材交给平台登记使用。”也可以<text class="link" bindtap="evidenceAlbum">从相册选授权书照片</text>。只保留最后一份凭证。</view>
+      <view class="mt12"><upload-grid items="{{d.evidence}}" bindretry="retryFile" bindremove="removeFile"></upload-grid></view>
+    </view>
+
+    <view class="section card">
+      <view class="label">{{agreementTitle || '文化资源数字化采集与使用授权协议'}}（{{agreementVersion}}）</view>
+      <view class="small">素材归你和你的村所有，永久署名，他村不能抢注；被设计使用、产生收益时，按季度结算公示并分给你。</view>
+      <button class="btn btn-plain btn-sm mt12" bindtap="openAgreement">阅读协议全文（可放大）</button>
+      <view class="agree row mt12" bindtap="toggleAgree" role="checkbox" aria-checked="{{d.agreed}}">
+        <view class="box {{d.agreed ? 'on' : ''}}">{{d.agreed ? '✓' : ''}}</view>
+        <text class="flex1">{{d.mode === 'proxy' ? '已向本人读过协议，本人同意' : d.mode === 'public_symbol' ? '村委会已同意按协议登记' : '我已阅读并同意授权协议'}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{uploadingCount}}" class="notice notice-warn">还有 {{uploadingCount}} 个文件在上传，传完才能提交。</view>
+  </view>
+
+  <!-- 底部：每步只有“上一步”和“下一步” -->
+  <view class="footer">
+    <view class="btn-row">
+      <button wx:if="{{d.step > 1}}" class="btn btn-plain" bindtap="prev">上一步</button>
+      <button wx:if="{{d.step < 4}}" class="btn btn-primary" bindtap="next">下一步</button>
+      <button wx:else class="btn btn-primary {{submittable ? '' : 'disabled'}}" bindtap="submit" disabled="{{submitting}}">提交</button>
+    </view>
+  </view>
+</view>

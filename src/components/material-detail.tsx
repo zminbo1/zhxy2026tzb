@@ -3,16 +3,22 @@ import type { getMaterial } from "@/server/services/materials";
 import { attributionText } from "@/lib/attribution";
 import { ATTRIBUTIONS, LICENSE_LEVELS, MATERIAL_TYPES, label } from "@/lib/labels";
 import { formatBp, formatDateTime } from "@/lib/format";
-import { Badge, Card } from "./ui";
+import { Badge, Card, Notice } from "./ui";
 import { BindingStatus, MaterialStatus } from "./status";
 import { FileList } from "./file-list";
 
 type D = Awaited<ReturnType<typeof getMaterial>>;
 
-export function MaterialDetail({ d, showPeople = true }: { d: D; showPeople?: boolean }) {
+export function MaterialDetail({ d, showPeople = true, canRemoveRisky = false }: { d: D; showPeople?: boolean; canRemoveRisky?: boolean }) {
   const m = d.material;
+  const secByFile = Object.fromEntries(d.mpFiles.map((f) => [f.id, f.secResult]));
   return (
     <div className="space-y-4">
+      {d.secHints.map((h) => (
+        <Notice key={h.text} tone={h.level === "danger" ? "red" : h.level === "warn" ? "amber" : "blue"}>
+          机器检测：{h.text}
+        </Notice>
+      ))}
       <Card>
         <div className="flex flex-wrap items-center gap-2">
           <MaterialStatus s={m.status} />
@@ -21,6 +27,8 @@ export function MaterialDetail({ d, showPeople = true }: { d: D; showPeople?: bo
           {m.isPublicSymbol && <Badge tone="amber">公共文化符号 · CC BY-SA 4.0</Badge>}
           {m.isProxyEntry && <Badge tone="blue">代录入</Badge>}
           {m.isLegacy && <Badge tone="blue">历史台账</Badge>}
+          {m.submitChannel === "miniprogram" && <Badge>小程序提交</Badge>}
+          {m.villageReviewSkipped && <Badge tone="amber">已跳过村级初审</Badge>}
         </div>
         <h2 className="mt-2 text-xl font-bold">{m.title || "（未填写标题）"}</h2>
         <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-1.5">
@@ -37,7 +45,7 @@ export function MaterialDetail({ d, showPeople = true }: { d: D; showPeople?: bo
       {d.files.length > 0 && (
         <Card>
           <h3 className="mb-2 font-bold">文件（{d.files.length}）</h3>
-          <FileList files={d.files} />
+          <FileList files={d.files.map((f) => ({ ...f, secResult: secByFile[f.id] ?? null }))} materialId={m.id} canRemoveRisky={canRemoveRisky} />
         </Card>
       )}
       <Card>
@@ -67,7 +75,7 @@ export function MaterialDetail({ d, showPeople = true }: { d: D; showPeople?: bo
           <ol className="space-y-1">
             {d.reviews.map((r) => (
               <li key={r.id} className="text-sm">
-                {formatDateTime(r.createdAt)} · {r.stage === "village" ? "村级初审" : "镇级终审"} · {{ approve: "通过", return: "退回", reject: "驳回" }[r.decision] ?? r.decision}
+                {formatDateTime(r.createdAt)} · {r.stage === "village" ? "村级初审" : "镇级终审"} · {{ approve: "通过", return: "退回", reject: "驳回", skipped: "跳过" }[r.decision] ?? r.decision}
                 {r.reviewerName && ` · ${r.reviewerName}`}{r.reason && `：${r.reason}`}
               </li>
             ))}

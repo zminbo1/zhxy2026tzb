@@ -18,6 +18,7 @@ import { audit } from "../audit";
 import { notify } from "../notify";
 import { runSettlement, type EngineBinding, type EngineInput, type EngineTotals, type RevenueResult } from "../settlement/engine";
 import { attachFiles } from "./files";
+import { assertTextOk } from "../miniprogram/content-check";
 import { isValidPeriod, parseShanghaiDate, periodRange } from "@/lib/format";
 import { PAY_METHODS } from "@/lib/labels";
 
@@ -242,14 +243,19 @@ export async function confirmSettlement(a: Actor | null, id: string, now = new D
 
 // ───────── FR-605 异议 ─────────
 
-export const objectionSchema = z.object({
-  lineId: z.string().nullable().optional(),
-  content: z.string().trim().min(1, "请填写异议内容").max(500, "异议内容不超过 500 字"),
-});
+export const objectionSchema = z
+  .object({
+    lineId: z.string().nullable().optional(),
+    content: z.string().trim().max(500, "异议内容不超过 500 字").default(""),
+    /** 小程序 FR-MP-603：可改为录音一段 */
+    audioFileId: z.string().nullable().optional(),
+  })
+  .refine((d) => d.content.length > 0 || !!d.audioFileId, { message: "请填写异议内容", path: ["content"] });
 
 export async function raiseObjection(a: Actor | null, settlementId: string, input: z.input<typeof objectionSchema>) {
   const actor = requireActor(a);
   const d = objectionSchema.parse(input);
+  if (d.content) await assertTextOk({ userId: actor.id, text: d.content, targetType: "objection", targetId: settlementId, scene: 2 });
   return tx(async (t) => {
     const s = await t.settlement.findUnique({ where: { id: settlementId }, include: { lines: { include: { user: true } } } });
     if (!s) throw notFound("结算单不存在");
@@ -265,10 +271,11 @@ export async function raiseObjection(a: Actor | null, settlementId: string, inpu
       const involved = s.lines.some((l) => l.userId === actor.id || (l.unitId && myUnits.includes(l.unitId)));
       if (!involved) throw forbidden("只有涉及本人或本村的结算单可以提出异议");
     }
-    const o = await t.objection.create({ data: { settlementId, lineId: d.lineId ?? null, raisedById: actor.id, content: d.content } });
+    const o = await t.objection.create({ data: { settlementId, lineId: d.lineId ?? null, raisedById: actor.id, content: d.content || "（录音异议）", audioFileId: d.audioFileId ?? null } });
+    if (d.audioFileId) await attachFiles(t, actor, [d.audioFileId], { ownerType: "objection", ownerId: o.id, purpose: "audio" });
     await audit(t, { actorId: actor.id, action: "objection.raise", entityType: "Objection", entityId: o.id, after: d, ip: actor.ip });
     const ops = await t.roleAssignment.findMany({ where: { role: "operator", OR: [{ clusterId: s.clusterId }, { clusterId: null }] } });
-    await notify(t, ops.map((r) => r.userId), { type: "objection.raised", title: `${s.period} 结算单收到新异议`, body: d.content.slice(0, 60), link: `/console/settlements/${s.id}` });
+    await notify(t, ops.map((r) => r.userId), { type: "objection.raised", title: `${s.period} 结算单收到新异议`, body: (d.content || "（录音异议）").slice(0, 60), link: `/console/settlements/${s.id}` });
     return o;
   });
 }
