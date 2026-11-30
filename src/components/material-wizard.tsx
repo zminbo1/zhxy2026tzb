@@ -231,7 +231,7 @@ export function MaterialWizard({ mode, units, allUnits, me, agreement, draft, do
       {mode === "proxy" && <Notice tone="blue" className="mb-4">代录入：替不会用手机的村民提交，必须上传纸质授权书照片或录音作为凭证。</Notice>}
       {mode === "public" && <Notice tone="blue" className="mb-4">公共文化符号：无法确定个人贡献人的素材（如鸡公狮、客家山歌），按 CC BY-SA 4.0 登记，贡献人为来源社区，授权级别固定为 L3。</Notice>}
 
-      <div className="rounded-xl border border-line bg-white p-4 sm:p-6">
+      <div className="rounded-xl border border-line bg-card p-4 sm:p-6">
         {step === 0 && (
           <>
             <Field label="所属村落" htmlFor="unit" required hint={units.length === 1 ? "素材归属于您所在的村落" : undefined}>
@@ -281,7 +281,7 @@ export function MaterialWizard({ mode, units, allUnits, me, agreement, draft, do
                 <div className="font-bold">《{agreement.title}》（{agreement.version}）</div>
                 <Button type="button" variant="ghost" onClick={() => setShowAgreement(!showAgreement)}>{showAgreement ? "收起协议" : "阅读协议全文"}</Button>
               </div>
-              {showAgreement && <div className="prose-zh mt-2 max-h-80 overflow-y-auto rounded bg-white p-3" dangerouslySetInnerHTML={{ __html: agreement.html }} />}
+              {showAgreement && <div className="prose-zh mt-2 max-h-80 overflow-y-auto rounded bg-card p-3" dangerouslySetInnerHTML={{ __html: agreement.html }} />}
             </div>
 
             {mode !== "public" ? (

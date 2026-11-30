@@ -56,8 +56,8 @@ export function Actions(p: { id: string; status: string; isOperator: boolean; is
         )}
         {p.canExport && (
           <>
-            <a href={`/api/v1/settlements/${p.id}/export?format=xlsx`} className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-4 no-underline hover:bg-brand-50">导出 Excel</a>
-            <a href={`/api/v1/settlements/${p.id}/export?format=pdf`} className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-4 no-underline hover:bg-brand-50">导出 PDF</a>
+            <a href={`/api/v1/settlements/${p.id}/export?format=xlsx`} className="inline-flex min-h-11 items-center rounded-lg border border-line bg-card px-4 no-underline hover:bg-brand-50">导出 Excel</a>
+            <a href={`/api/v1/settlements/${p.id}/export?format=pdf`} className="inline-flex min-h-11 items-center rounded-lg border border-line bg-card px-4 no-underline hover:bg-brand-50">导出 PDF</a>
           </>
         )}
       </div>
@@ -111,7 +111,7 @@ export function LinesPanel({ lines, canPay, settlementId }: { lines: LineView[];
       )}
       <ul className="space-y-2">
         {lines.map((l) => (
-          <li key={l.id} className={cx("rounded-xl border bg-white p-3", sel.has(l.id) ? "border-brand-600" : "border-line")}>
+          <li key={l.id} className={cx("rounded-xl border bg-card p-3", sel.has(l.id) ? "border-brand-600" : "border-line")}>
             <div className="flex flex-wrap items-center gap-3">
               {canPay && !l.paidAt && l.payeeType !== "fund" && <input type="checkbox" aria-label={`选择 ${l.payee}`} className="h-5 w-5" checked={sel.has(l.id)} onChange={() => toggle(l.id)} />}
               <span className={cx("rounded px-2 py-0.5 text-sm", l.payeeType === "fund" ? "bg-[#fff4e0]" : "bg-[#eef0f2]")}>{label(PAYEE_TYPES, l.payeeType)}</span>

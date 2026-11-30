@@ -10,11 +10,11 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <main className="mx-auto max-w-md px-4 py-10">
       <h1 className="text-2xl font-bold">手机号登录</h1>
       <p className="mt-1 text-muted">新手机号首次登录会自动注册为素材贡献者。</p>
-      <div className="mt-6 rounded-xl border border-line bg-white p-5">
+      <div className="mt-6 rounded-xl border border-line bg-card p-5">
         <LoginForm next={next && next.startsWith("/") && !next.startsWith("//") ? next : "/me"} demo={demo} />
       </div>
       {demo && (
-        <div className="mt-6 rounded-xl border border-line bg-white p-5 text-sm">
+        <div className="mt-6 rounded-xl border border-line bg-card p-5 text-sm">
           <div className="font-bold">演示账号（验证码 123456）</div>
           <ul className="mt-2 space-y-1 tabular">
             <li>13800000001 平台管理员</li>

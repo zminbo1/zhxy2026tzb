@@ -30,17 +30,17 @@ export default async function UnitPage({ params, searchParams }: P) {
   return (
     <main>
       <section className="text-white" style={{ background: `linear-gradient(135deg, ${color}, ${color}d9)` }}>
-        <div className="mx-auto max-w-6xl px-4 py-8">
+        <div className="wrap py-8">
           <Link href="/units" className="text-sm text-white/85 underline">← {unit.cluster.name} · 全部单元</Link>
-          <h1 className="mt-2 text-3xl font-bold">{unit.name}</h1>
+          <h1 className="font-display mt-2 text-5xl font-black">{unit.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge className="bg-white/90 text-ink">{label(UNIT_TYPES, unit.type)}</Badge>
-            <Badge className="bg-white/90 text-ink">开发级别：{label(DEV_LEVELS, unit.devLevel)}</Badge>
-            {unit.functionTags.map((t) => <Badge key={t} className="bg-white/90 text-ink">{t}</Badge>)}
+            <Badge className="bg-card/90 text-ink">{label(UNIT_TYPES, unit.type)}</Badge>
+            <Badge className="bg-card/90 text-ink">开发级别：{label(DEV_LEVELS, unit.devLevel)}</Badge>
+            {unit.functionTags.map((t) => <Badge key={t} className="bg-card/90 text-ink">{t}</Badge>)}
           </div>
         </div>
       </section>
-      <div className="mx-auto max-w-6xl px-4">
+      <div className="wrap">
         <nav className="flex gap-1 overflow-x-auto border-b border-line" aria-label="单元标签页">
           {tabs.map(([k, t]) => (
             <Link key={k} href={`/units/${slug}?tab=${k}`} aria-current={tab === k ? "page" : undefined}
@@ -80,7 +80,7 @@ export default async function UnitPage({ params, searchParams }: P) {
             </div>
           ) : <Empty>暂无入库素材</Empty>)}
           {tab === "works" && (d.bindings.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{d.bindings.map((w) => <WorkCard key={w.code} w={w} />)}</div>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{d.bindings.map((w) => <WorkCard key={w.code} w={{ ...w, color: unit.themeColor ?? undefined }} />)}</div>
           ) : <Empty>暂无确权成果</Empty>)}
         </div>
       </div>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getActor } from "@/server/http";
 import { hasRole } from "@/server/auth/actor";
 import { ROLES, label } from "@/lib/labels";
+import { menuCounts, taskPipeline } from "@/server/services/tasks";
 
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false } };
@@ -11,7 +12,7 @@ type Item = { href: string; label: string };
 
 /** 菜单按角色出现（PRD 5.3） */
 function menus(a: NonNullable<Awaited<ReturnType<typeof getActor>>>): { title: string; items: Item[] }[] {
-  const out: { title: string; items: Item[] }[] = [{ title: "", items: [{ href: "/console", label: "工作台首页" }] }];
+  const out: { title: string; items: Item[] }[] = [{ title: "", items: [{ href: "/console", label: "任务流水线" }] }];
   if (hasRole(a, "village_admin"))
     out.push({
       title: label(ROLES, "village_admin"),
@@ -81,19 +82,21 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   if (!a) redirect("/login?next=/console");
   if (!hasRole(a, "village_admin", "designer", "town_reviewer", "operator", "admin")) redirect("/me");
   const groups = menus(a);
+  const counts = menuCounts(await taskPipeline(a));
   return (
-    <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 py-4 lg:flex-row lg:gap-6">
-      <aside className="no-print lg:w-56 lg:shrink-0">
-        <details className="rounded-xl border border-line bg-white lg:hidden">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 py-4 lg:flex-row lg:gap-8 lg:px-8 lg:py-6">
+      <aside className="no-print lg:w-60 lg:shrink-0">
+        <details className="rounded-2xl bg-card ring-1 ring-line lg:hidden">
           <summary className="min-h-11 cursor-pointer px-4 py-3 font-medium">工作台菜单</summary>
-          <Nav groups={groups} />
+          <Nav groups={groups} counts={counts} />
         </details>
-        <div className="sticky top-16 hidden rounded-xl border border-line bg-white lg:block">
-          <div className="border-b border-line px-4 py-3">
-            <div className="font-bold">{a.realName}</div>
-            <div className="text-sm text-muted">{a.roles.map((r) => label(ROLES, r.role)).join("、")}</div>
+        <div className="sticky top-20 hidden overflow-hidden rounded-2xl bg-card ring-1 ring-line lg:block">
+          <div className="bg-ink px-4 py-4 text-paper">
+            <div className="text-xs tracking-widest text-[#bfb6a3]">工作台</div>
+            <div className="font-display text-lg font-black">{a.realName}</div>
+            <div className="text-sm text-[#d9d0bd]">{a.roles.map((r) => label(ROLES, r.role)).join("、")}</div>
           </div>
-          <Nav groups={groups} />
+          <Nav groups={groups} counts={counts} />
         </div>
       </aside>
       <main className="min-w-0 flex-1">{children}</main>
@@ -101,15 +104,16 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   );
 }
 
-function Nav({ groups }: { groups: { title: string; items: Item[] }[] }) {
+function Nav({ groups, counts }: { groups: { title: string; items: Item[] }[]; counts: Record<string, number> }) {
   return (
     <nav className="p-2" aria-label="工作台菜单">
       {groups.map((g, i) => (
         <div key={i} className="mb-2">
           {g.title && <div className="px-3 pt-2 pb-1 text-xs font-bold tracking-wide text-muted">{g.title}</div>}
           {g.items.map((it) => (
-            <Link key={it.href + it.label} href={it.href} className="block rounded-lg px-3 py-2 no-underline hover:bg-brand-50">
-              {it.label}
+            <Link key={it.href + it.label} href={it.href} className="flex min-h-10 items-center justify-between rounded-lg px-3 py-2 no-underline hover:bg-paper">
+              <span>{it.label}</span>
+              {!!counts[it.href] && <span className="tabular rounded-full bg-seal px-2 text-sm font-bold text-white">{counts[it.href]}</span>}
             </Link>
           ))}
         </div>

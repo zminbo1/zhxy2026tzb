@@ -16,7 +16,7 @@ export default async function AuditLogs({ searchParams }: { searchParams: Promis
   return (
     <div>
       <PageHeader title="审计日志" desc="只读。审核、绑定、结算、参数修改、角色变更等全部留痕；数据库层面禁止修改与删除。" />
-      <form method="get" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-3 md:grid-cols-5">
+      <form method="get" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-3 md:grid-cols-5">
         <Select name="entityType" defaultValue={sp.entityType ?? ""} aria-label="实体类型"><option value="">全部实体</option>{ENTITY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}</Select>
         <Input name="action" defaultValue={sp.action ?? ""} placeholder="操作，如 binding.confirm" aria-label="操作" />
         <Input name="from" type="date" defaultValue={sp.from ?? ""} aria-label="起始日期" />

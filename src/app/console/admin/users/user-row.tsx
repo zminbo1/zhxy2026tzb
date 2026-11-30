@@ -21,7 +21,7 @@ export function UserRow({ u, units, clusters, self }: Props) {
   const router = useRouter();
   const run = async (fn: () => Promise<unknown>) => { setErr(null); try { await fn(); router.refresh(); } catch (e) { setErr(errText(e)); } };
   return (
-    <details className="rounded-xl border border-line bg-white">
+    <details className="rounded-xl border border-line bg-card">
       <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 px-4 py-2">
         <span className="font-medium">{u.realName || "（未填姓名）"}</span>
         <span className="tabular text-sm text-muted">{phone ?? u.phone}</span>

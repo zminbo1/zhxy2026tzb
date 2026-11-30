@@ -21,7 +21,7 @@ export function MessageList({ items, unread }: { items: N[]; unread: number }) {
       <ul className="space-y-2">
         {items.map((n) => (
           <li key={n.id}>
-            <button type="button" onClick={() => open(n)} className={cx("block w-full rounded-xl border bg-white p-4 text-left hover:border-brand-500", n.readAt ? "border-line" : "border-brand-500")}>
+            <button type="button" onClick={() => open(n)} className={cx("block w-full rounded-xl border bg-card p-4 text-left hover:border-brand-500", n.readAt ? "border-line" : "border-brand-500")}>
               <div className="flex items-center gap-2">
                 {!n.readAt && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#a3362b]" aria-label="未读" />}
                 <span className="font-bold">{n.title}</span>

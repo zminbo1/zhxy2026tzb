@@ -11,6 +11,8 @@ import { ObjectionForm } from "@/components/objection-form";
 import { formatBp, formatDate, formatDateTime, formatMoney } from "@/lib/format";
 import { REVENUE_CATEGORIES, label } from "@/lib/labels";
 import { Actions, LinesPanel, ResolveForm, type LineView } from "./client";
+import { SettlementFlows, type FlowItem } from "@/components/story/settlement-flows";
+import { SETTLEMENT_STATUS } from "@/lib/labels";
 
 export default async function SettlementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -55,8 +57,58 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
     contributors.set(k, c);
   }
 
+  // 每一笔“收益 × 作品”拼成一个分配放大镜（与公开页同一组件，金额全部来自已保存的分配行）
+  const flows: FlowItem[] = [];
+  if (d.full) {
+    for (const r of tj.revenues) {
+      const row = revenueRows.find((x) => x.id === r.revenueId);
+      for (const ba of r.bindingAmounts) {
+        const ls = d.lines.filter((l) => l.revenueId === r.revenueId && l.bindingId === ba.bindingId);
+        if (!ls.length) continue;
+        const sum = (t: string) => ls.filter((l) => l.payeeType === t).reduce((x, l) => x + l.amountCents, 0);
+        const unitIds = [...new Set(ls.filter((l) => l.unitId).map((l) => l.unitId!))];
+        const b0 = ls[0].binding;
+        flows.push({
+          key: `${r.revenueId}:${ba.bindingId}`,
+          code: ba.bindingCode,
+          title: b0?.element.title ?? "",
+          split: {
+            source: "settlement",
+            settlementStatus: s.status,
+            period: s.period,
+            clusterName: s.cluster.name,
+            revenueCode: r.code,
+            revenueCategory: row ? label(REVENUE_CATEGORIES, row.category) : "",
+            revenueDescription: row?.description ?? "",
+            isDemo: /演示/.test(row?.description ?? ""),
+            incomeCents: r.incomeCents,
+            costCents: r.costCents,
+            distributableCents: r.distributableCents,
+            weightSource: r.weightSource ?? "equal",
+            weight: ba.weight,
+            weightTotal: ba.weightTotal,
+            peers: r.bindingAmounts.map((x) => ({ code: x.bindingCode, title: "", amountCents: x.amountCents })),
+            bindingCents: ba.amountCents,
+            params: { collectiveBp: tj.params.collectiveBp, contributorBp: tj.params.contributorBp, operatorBp: tj.params.operatorBp, fundBp: tj.params.fundBp },
+            collectiveCents: sum("collective"),
+            fundCents: sum("fund"),
+            collectiveNetCents: sum("collective") - sum("fund"),
+            units: unitIds.map((u) => {
+              const c = ls.filter((l) => l.payeeType === "collective" && l.unitId === u).reduce((x, l) => x + l.amountCents, 0);
+              const f = ls.filter((l) => l.payeeType === "fund" && l.unitId === u).reduce((x, l) => x + l.amountCents, 0);
+              return { name: d.unitNames[u] ?? "", slug: "", collectiveCents: c, fundCents: f, netCents: c - f };
+            }),
+            contributorCents: sum("contributor"),
+            contributorHeads: new Set(ls.filter((l) => l.payeeType === "contributor").map((l) => l.userId ?? "")).size,
+            operatorCents: sum("operator"),
+          },
+        });
+      }
+    }
+  }
+
   return (
-    <div className="max-w-6xl">
+    <div className="max-w-[1400px]">
       <PageHeader
         title={`${s.cluster.name} ${s.period} 结算单 v${s.version}`}
         desc={<span className="inline-flex flex-wrap items-center gap-2"><SettlementStatus s={s.status} /><span>生成 {formatDateTime(s.generatedAt)}</span>{s.issuedAt && <span>出单 {formatDate(s.issuedAt)}</span>}{s.publicityEndsAt && <span>公示截止 {formatDateTime(s.publicityEndsAt)}</span>}{s.confirmedAt && <span>确认 {formatDate(s.confirmedAt)}</span>}</span>}
@@ -80,6 +132,31 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
 
       {d.full && (
         <>
+          {t.distributableCents > 0 && (
+            <div className="mb-6" aria-label="可分配收益去向">
+              <div className="mb-1 flex justify-between text-sm text-muted"><span>可分配 {formatMoney(t.distributableCents)} 的去向</span><span>{label(SETTLEMENT_STATUS, s.status)}</span></div>
+              <div className="flex h-12 overflow-hidden rounded-xl text-white">
+                {([
+                  ["村集体实得", t.collectiveNetCents, "bg-flow-collective"],
+                  ["文化基金", t.fundCents, "bg-flow-fund"],
+                  ["贡献村民", t.contributorCents, "bg-flow-contributor"],
+                  ["运营主体", t.operatorCents, "bg-flow-operator"],
+                ] as [string, number, string][]).filter(([, v]) => v > 0).map(([l, v, c]) => (
+                  <div key={l} className={`flex min-w-0 sm:min-w-[6.5rem] flex-col justify-center px-3 leading-tight ${c}`} style={{ flexGrow: v, flexBasis: 0 }}>
+                    <span className="truncate text-sm opacity-90">{l}</span>
+                    <span className="tabular truncate font-bold">{formatMoney(v)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {flows.length > 0 && (
+            <section className="mb-8 rounded-2xl bg-card p-5 ring-1 ring-line sm:p-6" aria-label="分配放大镜">
+              <h2 className="font-display text-xl font-black">逐件作品看算式</h2>
+              <p className="mb-4 text-sm text-muted">选一件作品，从“这笔收益”一路放大到“村集体到账”；点任意一段看算式。和公开溯源页用的是同一套组件、同一批分配行。</p>
+              <SettlementFlows items={flows} />
+            </section>
+          )}
           <h2 className="mb-2 text-lg font-bold">一、按收款方汇总</h2>
           <div className="mb-3 grid grid-cols-2 gap-3 md:grid-cols-4">
             <Card><div className="text-sm text-muted">可分配收益</div><div className="tabular text-xl font-bold">{formatMoney(t.distributableCents)}</div><div className="text-xs text-muted">收入 {formatMoney(t.incomeCents)} − 成本 {formatMoney(t.costCents)}</div></Card>
@@ -136,7 +213,7 @@ export default async function SettlementPage({ params }: { params: Promise<{ id:
       {d.objections.length === 0 ? <p className="text-muted">暂无异议</p> : (
         <ul className="space-y-2">
           {d.objections.map((o) => (
-            <li key={o.id} className="rounded-xl border border-line bg-white p-3">
+            <li key={o.id} className="rounded-xl border border-line bg-card p-3">
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
                 <Badge tone={o.status === "open" ? "amber" : "green"}>{o.status === "open" ? "待处理" : "已处理"}</Badge>
                 <span>{raisers.find((u) => u.id === o.raisedById)?.realName}</span>

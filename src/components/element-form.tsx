@@ -67,7 +67,7 @@ export function ElementForm({ initial }: { initial?: ElementFormValue }) {
   const insufficient = f.sources.filter((s) => RANK[s.licenseLevel] < RANK[f.intendedLevel]);
 
   return (
-    <div className="rounded-xl border border-line bg-white p-4 sm:p-6">
+    <div className="rounded-xl border border-line bg-card p-4 sm:p-6">
       <Field label="元素名称" htmlFor="title" required><Input id="title" value={f.title} maxLength={60} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="如：“百亿笋”IP 视觉形象" /></Field>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <Field label="元素类型" htmlFor="kind" required>

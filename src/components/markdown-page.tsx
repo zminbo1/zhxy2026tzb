@@ -5,7 +5,7 @@ export function MarkdownPage({ title, md, extra }: { title: string; md: string; 
     <main className="mx-auto max-w-3xl px-4 py-8">
       <h1 className="text-3xl font-bold">{title}</h1>
       {extra}
-      <article className="prose-zh mt-4 rounded-xl border border-line bg-white p-5 sm:p-8" dangerouslySetInnerHTML={{ __html: renderMarkdown(md) }} />
+      <article className="prose-zh mt-4 rounded-xl border border-line bg-card p-5 sm:p-8" dangerouslySetInnerHTML={{ __html: renderMarkdown(md) }} />
     </main>
   );
 }
