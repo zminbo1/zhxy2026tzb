@@ -29,7 +29,7 @@ Page({
       const r = await get<{ items: PublicUnit[] }>('/public/units');
       this.all = r.items.map((u) => ({
         ...u,
-        color: u.themeColor || '#5B6B73',
+        color: u.themeColor || '#5F5B52',
         tagText: u.functionTags.join(' · ') || (u.type === 'point' ? '文旅点位' : u.type === 'community' ? '社区' : ''),
         levelText: u.devLevel && u.devLevel !== 'unrated' ? DEV_LEVELS[u.devLevel] ?? '' : '',
       }));

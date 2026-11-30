@@ -41,7 +41,7 @@
   <view class="list-group section">
     <view class="list-item">
       <view class="flex1"><view>大字模式</view><view class="muted small">打开后全部文字变大</view></view>
-      <switch checked="{{largeFontOn}}" bindchange="toggleFont" color="#2F6F4F" aria-label="大字模式"></switch>
+      <switch checked="{{largeFontOn}}" bindchange="toggleFont" color="#1F5B43" aria-label="大字模式"></switch>
     </view>
     <view class="list-item" data-url="/pkg-public/notices/index" bindtap="open" role="button"><text class="flex1">公示栏</text><text class="arrow">›</text></view>
     <view class="list-item" data-url="/pkg-public/about/index" bindtap="open" role="button"><text class="flex1">关于与声明</text><text class="arrow">›</text></view>

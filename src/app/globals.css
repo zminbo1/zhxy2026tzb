@@ -41,9 +41,10 @@
     from { opacity: 0; transform: translateY(24px); }
     to { opacity: 1; transform: none; }
   }
+  /* 盖章：从小到大落下并轻微回弹；不放大超过 1.06 倍，避免动画中途撑出横向滚动 */
   @keyframes stamp {
-    0% { opacity: 0; transform: scale(1.8) rotate(-14deg); }
-    70% { opacity: 1; transform: scale(0.94) rotate(-6deg); }
+    0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+    65% { opacity: 1; transform: scale(1.06) rotate(-4deg); }
     100% { opacity: 1; transform: scale(1) rotate(-6deg); }
   }
   @keyframes flow {

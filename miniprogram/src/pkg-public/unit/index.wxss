@@ -1,9 +1,9 @@
-.cover { width: 100%; height: 11rem; background: #E9ECEA; display: block; }
-.head { margin-top: -24px; border-top: 4px solid #2F6F4F; position: relative; }
+.cover { width: 100%; height: 11rem; background: #ECE5D6; display: block; }
+.head { margin-top: -24px; border-top: 4px solid #1F5B43; position: relative; }
 .name { font-size: 1.625rem; font-weight: 700; }
-.pos { color: #24573E; font-weight: 600; }
+.pos { color: #174734; font-weight: 600; }
 .res { padding: 4px 0; }
 .el { display: flex; align-items: center; }
 .ml { margin-left: 12px; }
 .elname { font-weight: 600; }
-.ph { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #4E5D64; }
+.ph { display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: #5F5B52; }

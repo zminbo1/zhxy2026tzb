@@ -10,51 +10,115 @@
     {
       "root": "pkg-public",
       "name": "public",
-      "pages": ["unit/index", "works/index", "notices/index", "notice/index", "about/index", "privacy/index"]
+      "pages": [
+        "unit/index",
+        "works/index",
+        "notices/index",
+        "notice/index",
+        "about/index",
+        "privacy/index"
+      ]
     },
     {
       "root": "pkg-account",
       "name": "account",
-      "pages": ["login/index", "profile/index", "materials/index", "material/index", "earnings/index", "objection/index", "messages/index"]
+      "pages": [
+        "login/index",
+        "profile/index",
+        "materials/index",
+        "material/index",
+        "earnings/index",
+        "objection/index",
+        "messages/index"
+      ]
     },
     {
       "root": "pkg-contribute",
       "name": "contribute",
-      "pages": ["form/index", "recorder/index", "agreement/index"]
+      "pages": [
+        "form/index",
+        "recorder/index",
+        "agreement/index"
+      ]
     },
     {
       "root": "pkg-village",
       "name": "village",
-      "pages": ["dashboard/index", "reviews/index", "review/index", "proxy/index", "materials/index", "earnings/index"]
+      "pages": [
+        "dashboard/index",
+        "reviews/index",
+        "review/index",
+        "proxy/index",
+        "materials/index",
+        "earnings/index"
+      ]
     },
     {
       "root": "pkg-town",
       "name": "town",
-      "pages": ["reviews/index", "review/index"]
+      "pages": [
+        "reviews/index",
+        "review/index"
+      ]
     }
   ],
   "preloadRule": {
-    "pages/contribute/index": { "network": "all", "packages": ["contribute"] },
-    "pages/me/index": { "network": "all", "packages": ["account"] },
-    "pages/home/index": { "network": "wifi", "packages": ["public"] }
+    "pages/contribute/index": {
+      "network": "all",
+      "packages": [
+        "contribute"
+      ]
+    },
+    "pages/me/index": {
+      "network": "all",
+      "packages": [
+        "account"
+      ]
+    },
+    "pages/home/index": {
+      "network": "wifi",
+      "packages": [
+        "public"
+      ]
+    }
   },
   "window": {
-    "navigationBarBackgroundColor": "#2F6F4F",
-    "navigationBarTextStyle": "white",
-    "navigationBarTitleText": "联村品牌",
-    "backgroundColor": "#F5F6F4",
+    "navigationBarBackgroundColor": "#F5F0E6",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "智绘乡音",
+    "backgroundColor": "#F5F0E6",
     "backgroundTextStyle": "dark"
   },
   "tabBar": {
-    "color": "#5B6B73",
-    "selectedColor": "#2F6F4F",
-    "backgroundColor": "#FFFFFF",
+    "color": "#5F5B52",
+    "selectedColor": "#1F5B43",
+    "backgroundColor": "#FFFDF8",
     "borderStyle": "black",
     "list": [
-      { "pagePath": "pages/home/index", "text": "首页", "iconPath": "assets/tab/home.png", "selectedIconPath": "assets/tab/home-on.png" },
-      { "pagePath": "pages/units/index", "text": "村落", "iconPath": "assets/tab/units.png", "selectedIconPath": "assets/tab/units-on.png" },
-      { "pagePath": "pages/contribute/index", "text": "交素材", "iconPath": "assets/tab/contribute.png", "selectedIconPath": "assets/tab/contribute-on.png" },
-      { "pagePath": "pages/me/index", "text": "我的", "iconPath": "assets/tab/me.png", "selectedIconPath": "assets/tab/me-on.png" }
+      {
+        "pagePath": "pages/home/index",
+        "text": "扫码溯源",
+        "iconPath": "assets/tab/home.png",
+        "selectedIconPath": "assets/tab/home-on.png"
+      },
+      {
+        "pagePath": "pages/units/index",
+        "text": "村落",
+        "iconPath": "assets/tab/units.png",
+        "selectedIconPath": "assets/tab/units-on.png"
+      },
+      {
+        "pagePath": "pages/contribute/index",
+        "text": "交素材",
+        "iconPath": "assets/tab/contribute.png",
+        "selectedIconPath": "assets/tab/contribute-on.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "assets/tab/me.png",
+        "selectedIconPath": "assets/tab/me-on.png"
+      }
     ]
   },
   "usingComponents": {

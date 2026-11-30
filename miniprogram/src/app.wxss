@@ -1,20 +1,28 @@
 /*
- * 全局样式。适老化（NFR-MP-08）：正文 1rem = 16px（大字模式 20px）；主按钮高度 ≥ 48px；点击区域 ≥ 44×44px；
- * 文字对比度 ≥ 4.5:1；状态不只靠颜色（都配文字）。颜色为中性配色，团队提供主色后改 --brand。
+ * 全局样式。品牌语言与网站一致「宣纸 · 竹青 · 朱印」（网站见 src/app/globals.css）：
+ * 宣纸底、墨色字、竹青主色、朱砂印只用于“确权”和关键数字；收益四色：村集体竹青、文化基金稻金、贡献村民朱砂、运营墨灰。
+ * 适老化（NFR-MP-08）：正文 1rem = 16px（大字模式 20px）；主按钮高度 ≥ 48px；点击区域 ≥ 44×44px；
+ * 文字对比度 ≥ 4.5:1；状态不只靠颜色（都配文字）。
  */
 page {
-  --brand: #2F6F4F;
-  --brand-dark: #24573E;
-  --brand-soft: #E6F0EA;
-  --fg: #1F2A30;
-  --muted: #4E5D64;
-  --line: #DDE3DF;
-  --bg: #F5F6F4;
-  --card: #FFFFFF;
+  --brand: #1F5B43;
+  --brand-dark: #174734;
+  --brand-soft: #E7F0EA;
+  --seal: #B8322A;
+  --seal-soft: #FBECEA;
+  --gold: #B9852C;
+  --gold-soft: #FBF3E2;
+  --river: #3E7C8C;
+  --fg: #1B1A17;
+  --muted: #5F5B52;
+  --line: #E2DCCD;
+  --bg: #F5F0E6;
+  --bg2: #ECE5D6;
+  --card: #FFFDF8;
   --danger: #B42318;
   --danger-soft: #FDECEA;
-  --warn: #8A4B00;
-  --warn-soft: #FFF4E5;
+  --warn: #7A4A00;
+  --warn-soft: #FBF3E2;
   background: var(--bg);
   color: var(--fg);
   font-size: 1rem;
@@ -22,11 +30,21 @@ page {
   font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 
+/* 标题用宋体（系统自带：iOS 宋体-简，安卓多为思源宋体；没有时回落黑体） */
+.serif { font-family: "Songti SC", "STSongti-SC-Black", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif; font-weight: 900; }
+.seal-text { color: var(--seal); }
+.brand-text { color: var(--brand); }
+.demo-tag { display: inline-block; background: var(--seal); color: #fff; font-size: 0.75rem; padding: 0 6px; border-radius: 3px; margin-left: 6px; vertical-align: middle; line-height: 1.6; }
+/* 朱印（CSS 版）：外框 + 两行字 */
+.seal { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; background: var(--seal); color: #FBE9E4; border-radius: 6px; padding: 6px 8px; transform: rotate(-6deg); box-shadow: inset 0 0 0 2px #B8322A, inset 0 0 0 4px #FBE9E4; }
+.seal-top { font-size: 1rem; font-weight: 900; letter-spacing: 2px; line-height: 1.2; }
+.seal-code { font-size: 0.75rem; font-family: Menlo, monospace; font-weight: 700; border-top: 1px solid #FBE9E4; margin-top: 2px; padding-top: 1px; }
+
 .container { padding: 0 16px calc(24px + env(safe-area-inset-bottom)); }
 .section { margin-top: 20px; }
-.section-title { font-size: 1.125rem; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.section-title { font-size: 1.25rem; font-weight: 900; font-family: "Songti SC", "Noto Serif CJK SC", serif; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
 .section-title .more { font-size: 0.875rem; font-weight: 400; color: var(--brand); min-height: 44px; display: flex; align-items: center; padding-left: 12px; }
-.card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); }
+.card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid var(--line); }
 .muted { color: var(--muted); }
 .small { font-size: 0.875rem; }
 .big { font-size: 1.375rem; font-weight: 700; }
@@ -42,9 +60,11 @@ page {
 /* 按钮：去掉原生 button 默认样式，保证高度 ≥ 48px */
 button { margin: 0; padding: 0; line-height: 1.4; font-size: 1rem; background: transparent; border-radius: 10px; }
 button::after { border: none; }
-.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 16px; border-radius: 10px; font-size: 1.0625rem; font-weight: 600; box-sizing: border-box; width: 100%; }
+.btn { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 16px; border-radius: 12px; font-size: 1.0625rem; font-weight: 600; box-sizing: border-box; width: 100%; }
 .btn-primary { background: var(--brand); color: #fff; }
-.btn-primary.disabled, .btn-primary[disabled] { background: #9BB5A7 !important; color: #fff !important; }
+.btn-primary.disabled, .btn-primary[disabled] { background: #9DB3A6 !important; color: #fff !important; }
+.btn-seal { background: var(--seal); color: #fff; }
+.btn-ink { background: var(--fg); color: #F5F0E6; }
 .btn-ghost { background: var(--card); color: var(--brand); border: 2px solid var(--brand); }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-plain { background: var(--card); color: var(--fg); border: 1px solid var(--line); }
@@ -68,9 +88,9 @@ button::after { border: none; }
 /* 列表 */
 .list-item { display: flex; align-items: center; min-height: 56px; padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line); }
 .list-item:last-child { border-bottom: none; }
-.list-group { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+.list-group { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
 .arrow { color: var(--muted); font-size: 1.125rem; padding-left: 8px; }
 .badge { min-width: 20px; height: 20px; border-radius: 10px; background: var(--danger); color: #fff; font-size: 0.75rem; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; }
 .tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.8125rem; border: 1px solid var(--line); color: var(--muted); }
-.thumb { width: 72px; height: 72px; border-radius: 8px; background: #E9ECEA; flex-shrink: 0; }
+.thumb { width: 72px; height: 72px; border-radius: 8px; background: var(--bg2); flex-shrink: 0; }
 .loading-more { text-align: center; color: var(--muted); font-size: 0.875rem; padding: 16px 0; }

@@ -1,22 +1,73 @@
 <page-meta root-font-size="{{rootFontSize}}"></page-meta>
 <privacy-popup></privacy-popup>
 <view class="hero">
-  <view class="brand">{{home.brandName || '联村品牌'}}</view>
-  <view class="intro">{{home.brandIntro || '同源不同村，共建一个品牌。'}}</view>
-  <view class="actions">
-    <button class="act" bindtap="scan" aria-label="扫码查归属">
-      <text class="act-ic">⌗</text><text class="act-t">扫码查归属</text>
-    </button>
-    <button class="act" bindtap="openInput" aria-label="输入编号查询">
-      <text class="act-ic">#</text><text class="act-t">输入编号</text>
-    </button>
+  <view class="brandbar">
+    <view class="logo serif"><text>乡</text><text>音</text></view>
+    <view class="flex1">
+      <view class="brand serif">智绘乡音</view>
+      <view class="brand-sub">{{home.clusterName || '迳头镇'}} · 烟岭河十村联村品牌</view>
+    </view>
+  </view>
+  <view class="headline serif">扫一扫，<text class="seal-text">看它从哪来</text></view>
+  <view class="intro">村民交的素材变成品牌设计，每件作品都写清来自哪个村、谁贡献、收益怎么分回村里。</view>
+  <button class="scan" bindtap="scan" aria-label="扫码查来源">
+    <text class="scan-ic">⌗</text><text>扫码查来源</text>
+  </button>
+  <view class="sub-actions">
+    <button class="sub-act" bindtap="openInput" aria-label="输入编号查询">输入编号查</button>
+    <button class="sub-act" bindtap="openWorks" aria-label="看全部作品">看全部作品</button>
+  </view>
+</view>
+
+<view class="container">
+  <!-- 村级 / 镇级人员：一进来就看到待审 -->
+  <view wx:if="{{task}}" class="task mt16" bindtap="openTask" role="button" aria-label="{{task.title}}">
+    <view class="flex1">
+      <view class="task-t">{{task.title}}</view>
+      <view class="task-s">{{task.sub}}</view>
+    </view>
+    <view wx:if="{{task.count >= 0}}" class="task-n serif">{{task.count}}</view>
+    <text class="arrow light">›</text>
+  </view>
+
+  <!-- 代表作品：来源、归属、收益一张卡看完 -->
+  <view wx:if="{{featured}}" class="feat mt16 {{largeFont ? 'lg' : ''}}" bindtap="openFeatured" role="button" aria-label="{{featured.title}}，来自{{featured.unitText}}，查看溯源">
+    <view class="feat-top">
+      <image wx:if="{{featured.thumb}}" class="feat-img" src="{{featured.thumb}}" mode="aspectFill"></image>
+      <image wx:elif="{{featured.mascot}}" class="feat-img" src="{{featured.mascot}}" mode="aspectFit"></image>
+      <view class="flex1 feat-info">
+        <view class="feat-k">代表作品</view>
+        <view class="feat-title serif">{{featured.title}}</view>
+        <view class="feat-from">来自 <text class="feat-unit serif">{{featured.unitText}}</text></view>
+        <view class="feat-sign">{{featured.signature}}</view>
+      </view>
+      <view class="seal feat-seal"><text class="seal-top">确权</text><text class="seal-code">{{featured.code}}</text></view>
+    </view>
+    <view wx:if="{{featured.app}}" class="feat-app">用在：{{featured.app}}</view>
+    <view wx:if="{{featured.collective}}" class="feat-money">
+      <view class="fm"><view class="fm-a c-col serif">{{featured.collective}}</view><view class="fm-l">归村集体</view></view>
+      <view class="fm"><view class="fm-a c-con serif">{{featured.contributor}}</view><view class="fm-l">归贡献村民</view></view>
+    </view>
+    <view wx:if="{{featured.isDemo}}" class="feat-demo">以上金额为演示数据，按现行规则试算</view>
+    <view class="feat-go">看它的来龙去脉 ›</view>
+    <view wx:if="{{featured.mascot && !featured.thumb}}" class="feat-note">图为示意插画，正式设计图待补</view>
+  </view>
+
+  <!-- 村民：交素材、查进度 -->
+  <view class="section">
+    <view class="section-title">我有好东西要交</view>
+    <view class="tiles">
+      <view class="tile" bindtap="contribute" role="button" aria-label="拍照交素材"><view class="tile-ic">📷</view><view class="tile-t">拍照片</view><view class="tile-s">风物、技艺、老物件</view></view>
+      <view class="tile" bindtap="contribute" role="button" aria-label="录音讲故事"><view class="tile-ic">🎙</view><view class="tile-t">录一段话</view><view class="tile-s">不想打字就录音</view></view>
+      <view class="tile" bindtap="progress" role="button" aria-label="查看我交的素材进度"><view class="tile-ic">✓</view><view class="tile-t">查进度</view><view class="tile-s">审到哪一步了</view></view>
+    </view>
   </view>
 </view>
 
 <net-error wx:if="{{netError}}" bindretry="load"></net-error>
 <view wx:elif="{{home}}" class="container">
   <view class="section">
-    <view class="section-title">{{home.clusterName}} · 村落入口</view>
+    <view class="section-title">{{home.clusterName}} · 十村同源</view>
     <view class="units {{largeFont ? 'cols4' : ''}}">
       <view wx:for="{{home.units}}" wx:key="slug" class="unit" data-slug="{{item.slug}}" bindtap="openUnit" role="button" aria-label="{{item.name}}">
         <view class="dot" style="background: {{item.color}}"></view>
@@ -26,30 +77,30 @@
   </view>
 
   <view class="section">
-    <view class="section-title">最新确权成果<text class="more" bindtap="openWorks">全部 ›</text></view>
+    <view class="section-title">已确权的作品<text class="more" bindtap="openWorks">全部 ›</text></view>
     <scroll-view scroll-x class="els" enhanced show-scrollbar="{{false}}">
       <view wx:for="{{home.latestElements}}" wx:key="code" class="el" data-code="{{item.code}}" bindtap="openTrace" role="button" aria-label="{{item.title}}，来自{{item.unitText}}">
         <image wx:if="{{item.thumb}}" class="el-img" src="{{item.thumb}}" mode="aspectFill" lazy-load aria-hidden="true"></image>
-        <view wx:else class="el-img el-ph">{{item.code}}</view>
+        <view wx:else class="el-img el-ph" style="background: {{item.color}}"><text class="el-ph-code">{{item.code}}</text></view>
         <view class="el-code">{{item.code}}</view>
         <view class="el-name ellipsis">{{item.title}}</view>
-        <view class="el-unit">{{item.unitText}}</view>
+        <view class="el-unit">来自 {{item.unitText}}</view>
       </view>
     </scroll-view>
   </view>
 
   <view class="section">
-    <view class="section-title">公示栏<text class="more" bindtap="openNotices">全部 ›</text></view>
+    <view class="section-title">收益公示<text class="more" bindtap="openNotices">全部 ›</text></view>
     <view wx:if="{{home.latestNotice}}" class="card" bindtap="openNotice" role="button">
       <view class="row between"><text class="tag">{{home.latestNotice.inPublicity ? '公示中' : '结算公示'}}</text><text class="muted small">{{home.noticeDate}}</text></view>
       <view class="mt8">{{home.latestNotice.title}}</view>
     </view>
-    <view wx:else class="muted">暂无公示</view>
+    <view wx:else class="muted">本季度结算单出单后在这里公示各村汇总</view>
   </view>
 
   <view class="section center"><text class="link" bindtap="openAbout">关于平台与声明 ›</text></view>
 </view>
-<view wx:else class="loading-more">加载中…</view>
+<view wx:elif="{{loading}}" class="loading-more">加载中…</view>
 
 <view wx:if="{{showInput}}" class="mask" bindtap="closeInput">
   <view class="sheet" catchtap="noop">

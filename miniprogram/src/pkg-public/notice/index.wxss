@@ -1,6 +1,6 @@
-.kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #EEF1EF; }
+.kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #EEE8DB; }
 .kv:first-of-type { border-top: none; }
-.kv text:first-child { color: #4E5D64; padding-right: 8px; }
-.strong text { font-weight: 700; color: #1F2A30 !important; }
+.kv text:first-child { color: #5F5B52; padding-right: 8px; }
+.strong text { font-weight: 700; color: #1B1A17 !important; }
 .sub text:first-child { padding-left: 16px; }
-.unit { padding: 8px 0; border-top: 1px solid #EEF1EF; } .unit:first-of-type { border-top: none; } .strong-name { font-weight: 700; }
+.unit { padding: 8px 0; border-top: 1px solid #EEE8DB; } .unit:first-of-type { border-top: none; } .strong-name { font-weight: 700; }

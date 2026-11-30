@@ -28,6 +28,8 @@ import {
 } from "@/server/services/settlements";
 import { listPublicNotices, getTrace, listPublicWorks, getPublicUnit } from "@/server/services/public";
 import { DEMO_REVENUE_DESC, placeholderPng } from "@/server/seed";
+import { getStory } from "@/server/services/story";
+import { taskPipeline } from "@/server/services/tasks";
 
 let admin: Actor, reviewer: Actor, operator: Actor, designer: Actor, louxiaAdmin: Actor, huyangAdmin: Actor, contributor: Actor;
 let reviewer2: Actor;
@@ -282,6 +284,48 @@ describe("9.3 结算流程", () => {
     for (const n of names) expect(json).not.toContain(n);
     const pubJson = JSON.stringify([notices, await listPublicWorks(), await getTrace("BD-005"), await getPublicUnit("louxia")]);
     expect(pubJson).not.toMatch(/1[3-9]\d{9}/);
+  });
+});
+
+describe("作品来龙去脉（首页 / 溯源页 / 小程序共用）", () => {
+  it("BD-005：素材—元素—村落—应用—收益链完整，分配金额与结算引擎一致、合计相等，且不含个人姓名与手机号", async () => {
+    const st = (await getStory("bd-005"))!;
+    expect(st.trace.code).toBe("BD-005");
+    expect(st.trace.units.map((u) => u.name)).toEqual(["楼下村"]);
+    expect(st.applications.length).toBeGreaterThan(0);
+    const s = st.split!;
+    expect(s).not.toBeNull();
+    expect(s.peers.map((p) => p.code)).toContain("BD-005");
+    expect(s.peers.reduce((x, p) => x + p.amountCents, 0)).toBe(s.distributableCents);
+    expect(s.collectiveCents + s.contributorCents + s.operatorCents).toBe(s.bindingCents);
+    expect(s.collectiveNetCents + s.fundCents).toBe(s.collectiveCents);
+    expect(s.fundCents).toBe(Math.round((s.collectiveCents * s.params.fundBp) / 10000));
+    expect(s.units[0].name).toBe("楼下村");
+    // 公开范围：只有汇总和人数，没有个人标识
+    const json = JSON.stringify(st.split);
+    expect(json).not.toMatch(/1[3-9]\d{9}/);
+    expect(json).not.toContain("userId");
+    const names = (await prisma.user.findMany({ where: { phone: { not: null } } })).map((u) => u.realName).filter(Boolean);
+    for (const n of names) expect(json).not.toContain(n);
+    expect(JSON.stringify(st)).not.toMatch(/1[3-9]\d{9}/);
+  });
+
+  it("没有收益的作品只给规则，不编造金额；不存在的编号返回 null", async () => {
+    const st = (await getStory("BD-001"))!;
+    expect(st.split).toBeNull();
+    expect(st.params?.collectiveBp).toBe(4000);
+    expect(await getStory("BD-999")).toBeNull();
+  });
+
+  it("任务流水线：村级管理员看到本村待初审，并能直接进入下一条", async () => {
+    const id = await submitAsContributor({ title: "流水线测试素材" });
+    await submitMaterial(contributor, id);
+    const stages = await taskPipeline(louxiaAdmin);
+    const v = stages.find((x) => x.key === "village")!;
+    expect(v.todo).toBeGreaterThan(0);
+    expect(v.mine).toBe(true);
+    expect(v.nextHref).toMatch(/^\/console\/materials\//);
+    expect((await taskPipeline(huyangAdmin)).find((x) => x.key === "village")!.todo).toBe(0);
   });
 });
 

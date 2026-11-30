@@ -20,16 +20,81 @@
 
 <view wx:elif="{{r}}" class="container">
   <view wx:if="{{r.status === 'disabled'}}" class="notice notice-warn mt16">⚠ 该确权编号已于 {{r.disabledText}} 停用{{r.disabledReason ? '：' + r.disabledReason : ''}}。以下信息仅供查询历史归属。</view>
-  <view class="card head mt16">
-    <view class="code">{{r.code}}</view>
-    <view class="name">{{r.title}}</view>
-    <view class="kv"><text class="k">所属村落</text><text class="v strong" bindtap="openUnit">{{r.unitText}} ›</text></view>
-    <view class="kv"><text class="k">署名</text><text class="v strong">{{r.signature}}</text></view>
+
+  <!-- 首屏：是什么、来自哪个村、谁贡献 -->
+  <view class="hero mt16">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="code">{{r.code}} · {{r.kindText}}</view>
+        <view class="name serif">{{r.title}}</view>
+      </view>
+      <view class="seal"><text class="seal-top">确权</text><text class="seal-code">{{r.code}}</text></view>
+    </view>
+    <view class="from-label">这件作品来自</view>
+    <view class="from serif" bindtap="openUnit" role="link" aria-label="来自{{r.unitText}}，查看村落">{{r.unitText}} ›</view>
+    <view class="from-label mt8">素材贡献（署名）</view>
+    <view class="sign">{{r.signature}}</view>
+    <view wx:if="{{split}}" class="money-link" bindtap="toMoney" role="button" aria-label="查看收益怎么分">
+      <view class="flex1">收益回村：<text class="c-col">{{split.collective}}</text> 归村集体 · <text class="c-con">{{split.contributor}}</text> 归贡献村民<text wx:if="{{split.isDemo}}" class="demo-tag">演示</text></view>
+      <text class="arrow">↓</text>
+    </view>
   </view>
 
-  <image wx:if="{{showImage && r.thumb}}" class="preview" src="{{r.thumb}}" mode="aspectFill" lazy-load bindtap="preview" aria-label="{{r.title}}预览图，点击查看大图"></image>
+  <view wx:if="{{showImage && (r.thumb || mascot)}}" class="pic">
+    <image wx:if="{{r.thumb}}" class="preview" src="{{r.thumb}}" mode="aspectFill" lazy-load bindtap="preview" aria-label="{{r.title}}预览图，点击查看大图"></image>
+    <block wx:else>
+      <image class="mascot" src="{{mascot}}" mode="aspectFit" aria-label="{{r.title}}示意插画"></image>
+      <text class="pic-note">示意插画 · 正式设计图待补</text>
+    </block>
+  </view>
 
-  <view class="card">
+  <!-- 来龙去脉 -->
+  <view wx:if="{{chain.length}}" class="section">
+    <view class="section-title">从一份素材到一件作品</view>
+    <view class="chain">
+      <view wx:for="{{chain}}" wx:key="k" class="step">
+        <view class="dot" style="background: {{item.color}}">{{item.k}}</view>
+        <view class="step-body">
+          <view class="step-head"><text class="step-verb">{{item.verb}}</text><text class="step-who">{{item.who}}</text></view>
+          <view class="step-main">{{item.main}}</view>
+          <view wx:if="{{item.sub}}" class="step-sub">{{item.sub}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 收益怎么分：点任意一段看算式 -->
+  <view id="money" class="section">
+    <view class="section-title">收益怎么回到村里</view>
+    <block wx:if="{{split}}">
+      <view class="muted small">{{split.header}} · {{split.sourceText}}<text wx:if="{{split.isDemo}}" class="demo-tag">演示数据</text></view>
+      <view class="ledger card mt8">
+        <view wx:for="{{split.rows}}" wx:for-item="row" wx:key="n" class="lrow">
+          <view class="lhead"><text class="ln">{{row.n}}</text><text class="lt">{{row.title}}</text><text class="ls">{{row.sub}}</text></view>
+          <view class="bar">
+            <view wx:for="{{row.segs}}" wx:for-item="g" wx:key="key" class="seg {{sel === g.key ? 'on' : ''}}" style="flex: {{g.grow}} 1 0; background: {{g.color}}" data-key="{{g.key}}" bindtap="pick" role="button" aria-label="{{g.label}} {{g.amount}}，查看算式">
+              <view class="seg-l">{{g.label}}</view>
+              <view class="seg-a">{{g.amount}}</view>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{f}}" class="formula">
+          <view class="f-label">{{f.label}}</view>
+          <view class="f-amount serif" style="color: {{f.color}}">{{f.amount}}</view>
+          <view class="f-expr">{{f.expr}}</view>
+          <view class="f-note">{{f.note}}</view>
+        </view>
+        <view class="hint">点上面任意一段看算式；每次拆分取整到分，合计严格相等。</view>
+      </view>
+    </block>
+    <view wx:else class="card">
+      <view>这件作品还没有登记收益。产生收益后按季度结算：</view>
+      <view class="rule serif mt8">{{rule}}</view>
+      <view class="muted small mt8">公示栏只公布各村汇总，不公布个人姓名和金额。</view>
+    </view>
+  </view>
+
+  <view class="card section">
     <view class="kv"><text class="k">元素类型</text><text class="v">{{r.kindText}}</text></view>
     <view wx:if="{{r.authText}}" class="kv"><text class="k">授权方式</text><text class="v">{{r.authText}}</text></view>
     <view wx:if="{{r.description}}" class="kv"><text class="k">说明</text><text class="v">{{r.description}}</text></view>
@@ -52,6 +117,6 @@
     <button class="btn btn-ghost" bindtap="copyLink">复制链接，在浏览器中打开</button>
   </view>
 
-  <button class="btn btn-primary" open-type="share">分享给朋友</button>
+  <button class="btn btn-seal" open-type="share">转发给朋友，接力扫码</button>
   <view class="statement">{{r.legalNotice}}</view>
 </view>

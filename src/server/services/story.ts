@@ -174,3 +174,16 @@ export async function getStory(codeRaw: string): Promise<Story | null> {
 
   return { trace, applications, usage, params, split, noticeId };
 }
+
+/** 结算单出单 / 作废 / 确认后，刷新相关作品的溯源页缓存（“试算”与“已公示”的标注随之更新） */
+export async function revalidateSettlementTraces(settlementId: string) {
+  const lines = await prisma.settlementLine.findMany({ where: { settlementId }, select: { binding: { select: { code: true } } }, distinct: ["bindingId"] });
+  const { revalidateTrace } = await import("./bindings");
+  for (const l of lines) await revalidateTrace(l.binding?.code);
+  try {
+    const { revalidatePath } = await import("next/cache");
+    revalidatePath("/notices");
+  } catch {
+    // 非 Next 运行环境忽略
+  }
+}

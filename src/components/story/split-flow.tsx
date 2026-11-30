@@ -123,7 +123,7 @@ function Seg({ k, sel, onSel, grow, color, bg, label, amount, dark = false }: { 
       aria-pressed={active}
       aria-label={`${label} ${formatMoney(amount)}，查看算式`}
       className={`group relative min-w-[3.25rem] overflow-hidden rounded-md px-2 text-left sm:px-3 transition-all duration-300 ${active ? "ring-4 ring-seal/70 ring-offset-2 ring-offset-transparent" : "hover:brightness-110"}`}
-      style={{ flexGrow: Math.max(grow, 0.0001), flexBasis: 0, background: bg ?? color, color: dark ? "#1b1a17" : "#fff" }}
+      style={{ flexGrow: Math.max(Math.round(grow * 10000) / 10000, 0.0001), flexBasis: 0, background: bg ?? color, color: dark ? "#1b1a17" : "#fff" }}
     >
       <span className="block truncate text-sm leading-tight opacity-90">{label}</span>
       <span className="tabular block truncate text-lg leading-tight font-bold sm:text-xl">{yuan(amount)}</span>
@@ -133,7 +133,8 @@ function Seg({ k, sel, onSel, grow, color, bg, label, amount, dark = false }: { 
 
 /** 两行之间的“放大”连接：上一行被选中的那一段展开成下一行的整行 */
 function Funnel({ from, dark }: { from: [number, number]; dark: boolean }) {
-  const [a, b] = from;
+  const r = (v: number) => Math.round(v * 10000) / 10000;
+  const [a, b] = [r(from[0]), r(from[1])];
   return (
     <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="block h-7 w-full" aria-hidden>
       <polygon points={`${a * 100},0 ${b * 100},0 100,10 0,10`} fill={dark ? "#f3ecdc" : "#1b1a17"} opacity={dark ? 0.1 : 0.07} />

@@ -1,4 +1,4 @@
 .pname { font-size: 1.375rem; font-weight: 700; }
-.workbench { background: #2F6F4F; color: #fff; border: none; }
+.workbench { background: #1F5B43; color: #fff; border: none; }
 .workbench.town { background: #3A6E8F; }
-.link { display: inline-flex; min-height: 44px; align-items: center; color: #4E5D64; font-size: 0.9375rem; text-decoration: underline; margin-top: 8px; }
+.link { display: inline-flex; min-height: 44px; align-items: center; color: #5F5B52; font-size: 0.9375rem; text-decoration: underline; margin-top: 8px; }

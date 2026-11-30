@@ -275,3 +275,43 @@ export interface ContributorPerson {
   hasPhone: boolean;
   status: string;
 }
+
+// ───── 一件作品的来龙去脉（/public/story/{code}、/public/showcase；与网站 src/server/services/story.ts 对应） ─────
+
+export interface StorySplit {
+  /** settlement：来自已公示结算单；preview：按现行规则试算，未出单 */
+  source: "settlement" | "preview";
+  settlementStatus: string | null;
+  period: string;
+  clusterName: string;
+  revenueCode: string;
+  revenueCategory: string;
+  revenueDescription: string;
+  isDemo: boolean;
+  incomeCents: number;
+  costCents: number;
+  distributableCents: number;
+  weightSource: "manual" | "usage" | "equal";
+  weight: number;
+  weightTotal: number;
+  peers: { code: string; title: string; amountCents: number }[];
+  bindingCents: number;
+  params: { collectiveBp: number; contributorBp: number; operatorBp: number; fundBp: number };
+  collectiveCents: number;
+  fundCents: number;
+  collectiveNetCents: number;
+  units: { name: string; slug: string; collectiveCents: number; fundCents: number; netCents: number }[];
+  /** 贡献村民合计与人数（不含姓名，公开范围同公示栏） */
+  contributorCents: number;
+  contributorHeads: number;
+  operatorCents: number;
+}
+
+export interface Story {
+  trace: Omit<Trace, "legalNotice">;
+  applications: { revenueCode: string; category: string; categoryLabel: string; description: string; period: string }[];
+  usage: { total: number; byPurpose: { purpose: string; label: string; quantity: number }[] };
+  params: { collectiveBp: number; contributorBp: number; operatorBp: number; fundBp: number; publicityDays: number } | null;
+  split: StorySplit | null;
+  noticeId: string | null;
+}

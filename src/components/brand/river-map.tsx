@@ -30,10 +30,11 @@ export function RiverMap({ units, highlight, className }: { units: U[]; highligh
       <path d={riverPath()} stroke="url(#river-fill)" strokeWidth="24" fill="none" strokeLinecap="round" />
       <path d={riverPath(-6)} stroke="#fffdf8" strokeOpacity="0.7" strokeWidth="1.5" fill="none" strokeDasharray="14 22" className="animate-flow" />
       <path d={riverPath(7)} stroke="#fffdf8" strokeOpacity="0.5" strokeWidth="1.2" fill="none" strokeDasharray="8 30" className="animate-flow" />
-      <text x="8" y={riverY(8) + 40} fontSize="15" fill="#3e7c8c" fontFamily="'Noto Serif SC', serif" letterSpacing="6">烟岭河</text>
+      <text x="8" y={Math.round(riverY(8) + 40)} fontSize="15" fill="#3e7c8c" fontFamily="'Noto Serif SC', serif" letterSpacing="6">烟岭河</text>
       {units.map((u, i) => {
-        const x = step * (i + 0.7);
-        const y = riverY(x);
+        // 坐标保留一位小数（避免长串数字，也让 HTML 更短）
+        const x = Math.round(step * (i + 0.7) * 10) / 10;
+        const y = Math.round(riverY(x) * 10) / 10;
         const up = i % 2 === 0;
         const hl = u.slug === highlight;
         const color = u.themeColor ?? "#1f5b43";

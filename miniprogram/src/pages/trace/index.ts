@@ -3,7 +3,8 @@
  * 入口参数按 q（扫普通链接二维码）→ scene（小程序码）→ code（内部跳转、分享）的顺序解析。
  * 首屏先出编号、名称、所属村落；图片懒加载。
  */
-import type { Trace } from '../../shared/types';
+import type { Story, Trace } from '../../shared/types';
+import { chainOf, splitOf, ruleText, type ChainStep, type SplitView } from '../../utils/story';
 import { AUTH_METHODS, ELEMENT_KINDS, LICENSE_LEVELS, MATERIAL_TYPES } from '../../shared/labels';
 import { publicThumb } from '../../utils/urls';
 import { go } from '../../utils/auth';
@@ -31,6 +32,12 @@ Page({
     input: '',
     inputError: '',
     showImage: false,
+    chain: [] as ChainStep[],
+    split: null as SplitView | null,
+    rule: '',
+    sel: 'contributor',
+    f: null as null | SplitView['formulas'][string],
+    mascot: '',
   },
   onLoad(query: Record<string, string | undefined>) {
     const { code } = parseTraceQuery(query);
@@ -68,9 +75,29 @@ Page({
       wx.setNavigationBarTitle({ title: r.code });
       // 文字先出，图片稍后再加载
       setTimeout(() => this.setData({ showImage: true }), 50);
+      this.setData({ mascot: !r.previews.length && /笋/.test(r.title) ? '/assets/case/shoot.png' : !r.previews.length && /米/.test(r.title) ? '/assets/case/rice.png' : '' });
+      this.loadStory(r.code);
     } catch (e) {
       this.setData({ state: isApiError(e) && e.status === 404 ? 'notfound' : 'neterror' });
     }
+  },
+  /** 来龙去脉与收益分配：首屏之后再取，失败不影响溯源信息 */
+  async loadStory(code: string) {
+    try {
+      const st = await get<Story>(`/public/story/${encodeURIComponent(code)}`);
+      const split = splitOf(st);
+      this.setData({ chain: chainOf(st), split, rule: ruleText(st), f: split ? split.formulas[this.data.sel] : null });
+    } catch {
+      /* 网络不好时只显示基本溯源信息 */
+    }
+  },
+  pick(e: WechatMiniprogram.TouchEvent) {
+    const key = e.currentTarget.dataset.key as string;
+    const sp = this.data.split;
+    if (sp?.formulas[key]) this.setData({ sel: key, f: sp.formulas[key] });
+  },
+  toMoney() {
+    wx.pageScrollTo({ selector: '#money', duration: 300 });
   },
   retry() {
     if (this.data.code) this.load(this.data.code);

@@ -192,7 +192,7 @@ export default async function Home() {
       {/* ───────── 第五屏：三个承诺 + 公示 + 怎么参与 ───────── */}
       <section className="pb-6" aria-labelledby="promise-title">
         <div className="wrap grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-          <div className="rounded-3xl bg-brand-700 p-8 text-white sm:p-10">
+          <div className="min-w-0 rounded-3xl bg-brand-700 p-6 text-white sm:p-10">
             <h2 id="promise-title" className="font-display text-3xl font-black">平台的三个承诺</h2>
             <ul className="mt-6 space-y-5">
               {[
@@ -211,8 +211,8 @@ export default async function Home() {
             </ul>
             <p className="mt-6 text-sm text-[#cfe2d5]">设计确权编号用于标注文化符号的来源与归属，不是著作权或商标登记。</p>
           </div>
-          <div className="grid gap-6">
-            <div className="rounded-3xl bg-card p-8 ring-1 ring-line">
+          <div className="grid min-w-0 gap-6">
+            <div className="min-w-0 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-2xl font-black">收益公示</h2>
                 <Link href="/notices" className="underline">公示栏</Link>
@@ -220,7 +220,7 @@ export default async function Home() {
               {latest ? (
                 <div className="mt-4">
                   <div className="text-muted">{latest.clusterName} {latest.period} v{latest.version} · {label(SETTLEMENT_STATUS, latest.status)} · 公示截止 {formatDate(latest.publicityEndsAt)}</div>
-                  <div className="mt-3 grid grid-cols-3 gap-3">
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <MiniStat label="可分配" value={yuan(latest.distributableCents)} />
                     <MiniStat label="村集体合计" value={yuan(latest.perUnit.reduce((x, u) => x + u.collectiveCents, 0))} tone="text-brand-600" />
                     <MiniStat label={`贡献村民 ${latest.contributorCount} 人`} value={yuan(latest.contributorCents)} tone="text-seal" />
@@ -230,11 +230,11 @@ export default async function Home() {
                 <p className="mt-3 text-muted">本季度结算单出单后，在这里公示各村汇总（不公布个人姓名和金额）。</p>
               )}
             </div>
-            <div className="rounded-3xl bg-card p-8 ring-1 ring-line">
+            <div className="min-w-0 rounded-3xl bg-card p-6 ring-1 ring-line sm:p-8">
               <h2 className="font-display text-2xl font-black">查一件作品</h2>
               <p className="mt-1 text-muted">扫产品上的二维码，或输入确权编号。</p>
               <div className="mt-4"><TraceSearch big /></div>
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center text-sm">
+              <div className="mt-5 grid grid-cols-1 gap-2 text-center text-sm sm:grid-cols-3">
                 <Link href="/me/materials/new" className="rounded-xl bg-paper px-2 py-3 no-underline ring-1 ring-line hover:ring-ink"><b className="block text-base">我是村民</b>交一份素材</Link>
                 <Link href="/console" className="rounded-xl bg-paper px-2 py-3 no-underline ring-1 ring-line hover:ring-ink"><b className="block text-base">村 / 镇干部</b>审核与确认</Link>
                 <Link href="/console" className="rounded-xl bg-paper px-2 py-3 no-underline ring-1 ring-line hover:ring-ink"><b className="block text-base">设计与运营</b>绑定与结算</Link>

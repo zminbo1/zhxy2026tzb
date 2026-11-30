@@ -1,7 +1,7 @@
 .grid { display: flex; flex-wrap: wrap; margin: 0 -5px; }
-.cell { width: calc(50% - 10px); margin: 5px; background: #fff; border: 1px solid #DDE3DF; border-radius: 12px; overflow: hidden; box-sizing: border-box; }
-.img { width: 100%; height: 7rem; background: #E9ECEA; display: block; }
+.cell { width: calc(50% - 10px); margin: 5px; background: #FFFDF8; border: 1px solid #E2DCCD; border-radius: 12px; overflow: hidden; box-sizing: border-box; }
+.img { width: 100%; height: 7rem; background: #ECE5D6; display: block; }
 .pad { padding: 8px 10px 10px; }
 .nm { font-weight: 600; font-size: 0.9375rem; }
-.unit { color: #24573E; font-size: 0.875rem; }
-.ph { display: flex; align-items: center; justify-content: center; color: #4E5D64; font-family: Menlo, monospace; }
+.unit { color: #174734; font-size: 0.875rem; }
+.ph { display: flex; align-items: center; justify-content: center; color: #5F5B52; font-family: Menlo, monospace; }
