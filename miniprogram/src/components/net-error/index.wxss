@@ -1,3 +1,3 @@
-.box { margin: 48px 16px; padding: 32px 16px; text-align: center; border-radius: 12px; background: #fff; border: 1px dashed #C9D2CC; }
-.icon { font-size: 2rem; color: #2F6F4F; }
-.msg { font-size: 1.0625rem; color: #1F2A30; margin-top: 8px; }
+.box { margin: 48px 16px; padding: 32px 16px; text-align: center; border-radius: 12px; background: #FFFDF8; border: 1px dashed #C9D2CC; }
+.icon { font-size: 2rem; color: #1F5B43; }
+.msg { font-size: 1.0625rem; color: #1B1A17; margin-top: 8px; }

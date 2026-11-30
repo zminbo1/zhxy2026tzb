@@ -203,7 +203,7 @@ export function Uploader({
       {(value.length > 0 || tasks.length > 0) && (
         <ul className="mt-3 space-y-2">
           {value.map((f) => (
-            <li key={f.id} className="flex items-center gap-3 rounded-lg border border-line bg-white p-2">
+            <li key={f.id} className="flex items-center gap-3 rounded-lg border border-line bg-card p-2">
               {f.mime.startsWith("image/") ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={`/api/v1/files/${f.id}/thumb`} alt={f.originalName} className="h-12 w-12 shrink-0 rounded object-cover" onError={(e) => ((e.target as HTMLImageElement).style.visibility = "hidden")} />
@@ -218,7 +218,7 @@ export function Uploader({
             </li>
           ))}
           {tasks.map((t) => (
-            <li key={t.key} className="rounded-lg border border-line bg-white p-2">
+            <li key={t.key} className="rounded-lg border border-line bg-card p-2">
               <div className="flex items-center gap-3">
                 <span className="min-w-0 flex-1 truncate">{t.name}</span>
                 <span className={cx("shrink-0 text-sm", t.status === "error" ? "text-[#a3362b]" : "text-muted")}>

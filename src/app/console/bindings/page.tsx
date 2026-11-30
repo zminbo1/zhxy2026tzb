@@ -23,7 +23,7 @@ export default async function Bindings({ searchParams }: { searchParams: Promise
   return (
     <div>
       <PageHeader title={title} desc="“素材—元素—村落”唯一绑定记录。确认后生成确权编号，不能直接修改，只能停用后新建。" />
-      <form method="get" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-3 md:grid-cols-5">
+      <form method="get" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-3 md:grid-cols-5">
         {sp.mine && <input type="hidden" name="mine" value={sp.mine} />}
         <Select name="status" defaultValue={sp.status ?? ""} aria-label="状态"><option value="">全部状态</option>{Object.entries(BINDING_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
         <Select name="unitId" defaultValue={sp.unitId ?? ""} aria-label="单元"><option value="">全部单元</option>{units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</Select>

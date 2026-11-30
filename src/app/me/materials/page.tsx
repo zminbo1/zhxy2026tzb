@@ -19,7 +19,7 @@ export default async function MyMaterials({ searchParams }: { searchParams: Prom
         <ul className="space-y-3">
           {r.items.map((m) => (
             <li key={m.id}>
-              <Link href={`/me/materials/${m.id}`} className="block rounded-xl border border-line bg-white p-4 no-underline hover:border-brand-500">
+              <Link href={`/me/materials/${m.id}`} className="block rounded-xl border border-line bg-card p-4 no-underline hover:border-brand-500">
                 <div className="flex flex-wrap items-center gap-2">
                   <MaterialStatus s={m.status} />
                   <span className="text-sm text-muted">{label(MATERIAL_TYPES, m.type)} · {m.unit.name} · {m.code ?? "未提交"}</span>

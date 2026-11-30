@@ -3,7 +3,7 @@
 <net-error wx:elif="{{netError}}" bindretry="load"></net-error>
 <view wx:elif="{{s}}" class="container">
   <view class="stats mt16">
-    <view class="stat main" data-url="/pkg-village/reviews/index" bindtap="open" role="button">
+    <view class="stat main {{s.reviewableByMe ? 'hot' : ''}}" data-url="/pkg-village/reviews/index" bindtap="open" role="button">
       <view class="num">{{s.pendingReview}}</view><view>待初审</view>
       <view wx:if="{{s.pendingReview > s.reviewableByMe}}" class="small">其中 {{s.pendingReview - s.reviewableByMe}} 条是你提交的，需其他管理员审</view>
     </view>

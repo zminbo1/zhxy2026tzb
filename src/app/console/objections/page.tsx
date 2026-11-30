@@ -18,7 +18,7 @@ export default async function Objections({ searchParams }: { searchParams: Promi
       {items.length === 0 ? <Empty>没有异议</Empty> : (
         <ul className="space-y-3">
           {items.map((o) => (
-            <li key={o.id} className="rounded-xl border border-line bg-white p-4">
+            <li key={o.id} className="rounded-xl border border-line bg-card p-4">
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
                 <Badge tone={o.status === "open" ? "amber" : "green"}>{o.status === "open" ? "待处理" : "已处理"}</Badge>
                 <Link href={`/console/settlements/${o.settlementId}`} className="underline">{o.settlement.cluster.name} {o.settlement.period} v{o.settlement.version}</Link>

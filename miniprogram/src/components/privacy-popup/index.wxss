@@ -1,11 +1,11 @@
 .mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0, 0, 0, 0.45); z-index: 999; display: flex; align-items: flex-end; }
-.sheet { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
-.title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; color: #1F2A30; }
-.body { font-size: 1rem; line-height: 1.7; color: #1F2A30; }
-.link { color: #2F6F4F; text-decoration: underline; }
+.sheet { background: #FFFDF8; width: 100%; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.title { font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; color: #1B1A17; }
+.body { font-size: 1rem; line-height: 1.7; color: #1B1A17; }
+.link { color: #1F5B43; text-decoration: underline; }
 .btns { display: flex; margin-top: 20px; }
 .btns .btn + .btn { margin-left: 12px; }
 .btn { flex: 1; min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-size: 1.0625rem; font-weight: 600; }
 .btn::after { border: none; }
-.btn-primary { background: #2F6F4F; color: #fff; }
-.btn-plain { background: #fff; color: #1F2A30; border: 1px solid #DDE3DF; }
+.btn-primary { background: #1F5B43; color: #fff; }
+.btn-plain { background: #FFFDF8; color: #1B1A17; border: 1px solid #E2DCCD; }

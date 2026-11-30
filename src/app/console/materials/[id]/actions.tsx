@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { api, errText } from "@/lib/api-client";
 import { Button, Card, Field, Input, Notice, Select, Textarea } from "@/components/ui";
 import { MATERIAL_TYPES } from "@/lib/labels";
@@ -10,12 +10,15 @@ export function ReviewActions({ id, stage }: { id: string; stage: "village" | "t
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const neg = stage === "village" ? "return" : "reject";
   async function go(decision: string) {
     setErr(null);
     setBusy(true);
     try {
       await api(`/materials/${id}/${stage}-review`, { body: { decision, reason } });
+      // 留在本页显示新状态，并提示“下一条”
+      router.replace(`${pathname}?reviewed=${decision}`);
       router.refresh();
     } catch (e) {
       setErr(errText(e));
@@ -24,8 +27,8 @@ export function ReviewActions({ id, stage }: { id: string; stage: "village" | "t
     }
   }
   return (
-    <Card className="mb-4 border-brand-500">
-      <h2 className="text-lg font-bold">{stage === "village" ? "村级初审" : "镇级终审"}</h2>
+    <Card className="mb-4 ring-2 ring-seal">
+      <h2 className="font-display text-xl font-black">{stage === "village" ? "村级初审" : "镇级终审"}</h2>
       <p className="mt-1 text-sm text-muted">{stage === "town" ? "通过即入库，并锁定来源、类型、所属村落、审核状态四项元数据。" : "通过后提交镇级终审；退回后提交人可修改再提交。"}</p>
       <Field label={stage === "village" ? "退回原因（退回时必填）" : "驳回原因（驳回时必填）"} htmlFor="reason">
         <Textarea id="reason" rows={2} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />

@@ -34,7 +34,7 @@ Page({
       this.setData({
         u: {
           ...d.unit,
-          color: d.unit.themeColor || '#2F6F4F',
+          color: d.unit.themeColor || '#1F5B43',
           levelText: d.unit.devLevel && d.unit.devLevel !== 'unrated' ? DEV_LEVELS[d.unit.devLevel] ?? '' : '',
           tags: d.unit.functionTags.join(' · '),
           cover: publicThumb(d.unit.coverFileId, 'preview'),

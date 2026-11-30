@@ -3,6 +3,6 @@
 .sendbtn { margin-left: 8px; flex-shrink: 0; }
 .agree { margin-top: 24px; min-height: 44px; }
 .box { width: 26px; height: 26px; border-radius: 6px; border: 2px solid #8A9A92; display: flex; align-items: center; justify-content: center; color: #fff; margin-right: 10px; flex-shrink: 0; box-sizing: border-box; }
-.box.on { background: #2F6F4F; border-color: #2F6F4F; }
-.link { color: #2F6F4F; }
+.box.on { background: #1F5B43; border-color: #1F5B43; }
+.link { color: #1F5B43; }
 .demo { background: #FFF9EE; border-color: #F1DEB8; }

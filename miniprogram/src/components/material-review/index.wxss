@@ -1,13 +1,13 @@
 
 .file { margin-bottom: 12px; }
-.img { width: 100%; height: 12rem; border-radius: 10px; background: #E9ECEA; display: block; }
+.img { width: 100%; height: 12rem; border-radius: 10px; background: #ECE5D6; display: block; }
 .video { width: 100%; height: 12rem; border-radius: 10px; }
 .masked { padding: 16px; border-radius: 10px; color: #fff; background: repeating-linear-gradient(45deg, #B42318, #B42318 10px, #8C1A12 10px, #8C1A12 20px); font-weight: 600; }
 .warn { color: #8A4B00; }
-.actions { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: #F5F6F4; }
+.actions { position: sticky; bottom: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: #F5F0E6; }
 .mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; }
-.sheet { background: #fff; width: 100%; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.sheet { background: #FFFDF8; width: 100%; border-radius: 16px 16px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .reasons { display: flex; flex-wrap: wrap; margin: 12px -4px; }
-.reason { margin: 4px; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border-radius: 22px; border: 1px solid #DDE3DF; font-size: 0.9375rem; }
+.reason { margin: 4px; padding: 0 14px; min-height: 44px; display: flex; align-items: center; border-radius: 22px; border: 1px solid #E2DCCD; font-size: 0.9375rem; }
 .reason.on { border-color: #B42318; color: #B42318; background: #FDECEA; }
 .pre { white-space: pre-wrap; }

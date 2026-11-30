@@ -12,7 +12,7 @@ export function ClusterEditor({ c }: { c: C }) {
   const [err, setErr] = useState<string | null>(null);
   const router = useRouter();
   return (
-    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="rounded-xl border border-line bg-white">
+    <details open={open} onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)} className="rounded-xl border border-line bg-card">
       <summary className="min-h-11 cursor-pointer px-4 py-3 text-lg font-bold">{c.id ? `${c.name}（母品牌「${c.motherBrandName}」）` : "＋ 新建片区"}</summary>
       <div className="grid gap-x-4 px-4 pb-4 sm:grid-cols-2">
         <Field label="名称" htmlFor={`cn${c.id}`}><Input id={`cn${c.id}`} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
@@ -34,7 +34,7 @@ export function UnitEditor({ u, clusters }: { u: U; clusters: { id: string; name
   const router = useRouter();
   const { id, materialCount, ...rest } = f;
   return (
-    <details className="rounded-lg border border-line bg-white">
+    <details className="rounded-lg border border-line bg-card">
       <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-2 px-4 py-2">
         {u.id ? (<><span className="font-medium">{u.name}</span><Badge>{label(UNIT_TYPES, u.type)}</Badge><Badge tone={u.devLevel === "priority" ? "green" : "gray"}>{label(DEV_LEVELS, u.devLevel)}</Badge>{u.functionTags.map((t) => <Badge key={t} tone="amber">{t}</Badge>)}{!u.enabled && <Badge tone="red">已停用</Badge>}<span className="text-sm text-muted">素材 {materialCount ?? 0}</span></>) : <span className="text-brand-700">＋ 新增单元</span>}
       </summary>

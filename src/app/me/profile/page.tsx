@@ -12,7 +12,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   return (
     <main className="mx-auto max-w-md px-4 py-8">
       <PageHeader title="个人资料" desc="姓名用于素材署名（可选择化名或只写村名）；所属村落决定您能为哪个村提交素材。" />
-      <div className="rounded-xl border border-line bg-white p-5">
+      <div className="rounded-xl border border-line bg-card p-5">
         <ProfileForm
           initial={{ realName: a.realName, alias: a.alias ?? "", unitId: a.unitId ?? "" }}
           unitLocked={!!a.unitId}

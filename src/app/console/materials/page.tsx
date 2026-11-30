@@ -38,7 +38,7 @@ export default async function ConsoleMaterials({ searchParams }: { searchParams:
           </>
         }
       />
-      <form method="get" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-white p-3 md:grid-cols-4 xl:grid-cols-7">
+      <form method="get" className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-line bg-card p-3 md:grid-cols-4 xl:grid-cols-7">
         {sp.scope && <input type="hidden" name="scope" value={sp.scope} />}
         <Select name="unitId" defaultValue={sp.unitId ?? ""} aria-label="单元">
           <option value="">全部单元</option>

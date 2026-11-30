@@ -1,48 +1,120 @@
 @import "tailwindcss";
 
-/* 中性配色（PRD 6：正式主色、标志与 IP 形象待团队提供） */
+/*
+ * 品牌语言「宣纸 · 竹青 · 朱印」（网站与小程序共用，小程序见 miniprogram/src/app.wxss）
+ * - 宣纸底 paper、墨色字 ink；主色竹青 brand；朱砂印 seal 只用在“确权”和关键数字上
+ * - 收益流向四色固定：村集体 = 竹青、文化基金 = 稻金、贡献村民 = 朱砂、运营主体 = 墨灰
+ * - 标题用思源宋体（Noto Serif SC，随站点自托管，不依赖境外字体服务），正文用系统黑体
+ * 正式主色、标志与 IP 形象待团队提供（PRD 6），换色只需改这里的变量。
+ */
 @theme {
-  --color-brand-50: #eef5f2;
-  --color-brand-100: #d6e8e0;
-  --color-brand-500: #3b7a64;
-  --color-brand-600: #2f6553;
-  --color-brand-700: #244f41;
-  --color-brand-900: #14302a;
-  --color-ink: #1f2328;
-  --color-muted: #5b6470;
-  --color-line: #dfe3e8;
-  --color-paper: #f7f8f6;
+  --color-brand-50: #eef4ef;
+  --color-brand-100: #d5e6da;
+  --color-brand-300: #8fb59c;
+  --color-brand-500: #2e6e4f;
+  --color-brand-600: #1f5b43;
+  --color-brand-700: #174734;
+  --color-brand-900: #0e2a1f;
+  --color-seal: #b8322a;
+  --color-seal-50: #fbecea;
+  --color-gold: #b9852c;
+  --color-gold-50: #fbf3e2;
+  --color-river: #3e7c8c;
+  --color-ink: #1b1a17;
+  --color-ink-2: #3a3833;
+  --color-muted: #5f5b52;
+  --color-line: #e2dccd;
+  --color-paper: #f5f0e6;
+  --color-paper-2: #ece5d6;
+  --color-card: #fffdf8;
+  --color-flow-collective: #1f5b43;
+  --color-flow-fund: #b9852c;
+  --color-flow-contributor: #b8322a;
+  --color-flow-operator: #57534b;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Zen Hei", system-ui, sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-stamp: stamp 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-flow: flow 2.4s linear infinite;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* 盖章：从小到大落下并轻微回弹；不放大超过 1.06 倍，避免动画中途撑出横向滚动 */
+  @keyframes stamp {
+    0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+    65% { opacity: 1; transform: scale(1.06) rotate(-4deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+  }
+  @keyframes flow {
+    to { stroke-dashoffset: -40; }
+  }
 }
 
 @layer base {
-html {
-  font-size: 16px;
-  -webkit-text-size-adjust: 100%;
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* 大字模式（FR-907 / NFR-06）：正文 ≥ 18px */
+  html[data-large="1"] {
+    font-size: 18px;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-seal);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: #f3d5cf;
+  }
 }
 
-/* 大字模式（FR-907 / NFR-06）：正文 ≥ 18px */
-html[data-large="1"] {
-  font-size: 18px;
+/* 页面宽度：投屏 1920 时内容区 1440，两侧留白但不空旷 */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  line-height: 1.65;
-  overflow-x: hidden;
+/* 宣纸纹理：极淡的纤维噪点（内联 SVG，无外部请求） */
+.paper-grain {
+  background-color: var(--color-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-a {
-  color: inherit;
+.font-display {
+  font-family: var(--font-serif);
+  font-feature-settings: "palt";
+  letter-spacing: 0.01em;
 }
 
-:focus-visible {
-  outline: 3px solid #2f6553;
-  outline-offset: 2px;
-}
-
+/* 竖排小字（印章旁的落款） */
+.vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
 }
 
 /* 大字模式下小号文字同步放大（不放在 layer 中，才能覆盖工具类） */
@@ -53,11 +125,34 @@ html[data-large="1"] .text-sm {
   font-size: 1rem;
 }
 
+/* 滚动进入时浮现（JS 加 .in；无 JS / 减少动态效果时直接显示） */
+.js .reveal:not(.in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.reveal {
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal:not(.in) {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 /* Markdown 内容 */
 .prose-zh h2 {
-  font-size: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
   font-weight: 700;
-  margin: 1.5rem 0 0.75rem;
+  margin: 1.75rem 0 0.75rem;
 }
 .prose-zh h3 {
   font-size: 1.1rem;
@@ -82,11 +177,11 @@ html[data-large="1"] .text-sm {
   margin: 0.25rem 0;
 }
 .prose-zh blockquote {
-  border-left: 4px solid var(--color-line);
+  border-left: 4px solid var(--color-seal);
   padding: 0.25rem 0.9rem;
   color: var(--color-muted);
   margin: 0.8rem 0;
-  background: #fff;
+  background: var(--color-card);
 }
 .prose-zh strong {
   font-weight: 700;
@@ -103,5 +198,8 @@ html[data-large="1"] .text-sm {
 @media print {
   .no-print {
     display: none !important;
+  }
+  body {
+    background: #fff;
   }
 }
